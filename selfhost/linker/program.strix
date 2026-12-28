@@ -1,0 +1,56 @@
+# Link a complete set of units. The host can resume at function boundaries
+# so a large program does not have to fit inside a single evaluation budget.
+:: ReadUnit -> + _
+    path : ^String
+    source : ^String
+
+    -> CompileSource (ParseSource source) path
+
+:: CheckPrograms -> + _
+    + units : _
+
+    -> FinishLink (BeginLink units) 1
+
+:: BeginLink -> + _
+    + units : _
+
+    joined : LinkPrograms units
+
+    ->
+        if : joined.1 != "Program" or #joined.2 == 0
+        then : joined
+        else : LinkSweep joined +() false
+
+:: FinishLink -> + _
+    + state : _
+    size : ^Integer
+
+    batch : LinkBatch state size
+
+    ->
+        if : batch.1 == "Linking"
+        then : FinishLink batch (size * 2)
+        else : batch
+
+:: LinkBatch -> + _
+    + state : _
+    size : ^Integer
+
+    ->
+        if : state.1 != "Linking"
+        then : state
+        else :
+            if : size == 1
+            then : AdvanceLink state
+            else :
+                half : size / 2
+                middle : LinkBatch state half
+
+                -> LinkBatch middle (size - half)
+
+:: LinkFailure -> + _
+    + body : _
+    code : ^String
+    message : ^String
+
+    -> +(code | message | body.7 | body.6 | body.1)

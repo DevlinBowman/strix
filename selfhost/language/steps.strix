@@ -1,0 +1,76 @@
+# Dispatch instructions from the current call's slots. Only a demanded local
+# runs its initializer and only the selected branch of a choice is scheduled.
+:: Demand -> + _
+    + program : _
+    + work : _
+    + frames : _
+    slot : ^Integer
+
+    node : frames.-1.(slot)
+    kind : node.1
+
+    ->
+        if : kind == "binary" or kind == "choice" or kind == "unary" or kind == "projection" or kind == "relation"
+        then : BeginOperation work frames node
+        else :
+            if : kind == "call" or kind == "ordered" or kind == "index"
+            then : BeginInputs program work frames node
+            else : DemandBinding work frames slot node
+
+:: DemandBinding -> + _
+    + work : _
+    + frames : _
+    slot : ^Integer
+    + node : _
+
+    ->
+        if : node.1 == "local"
+        then : ReadLocal work frames slot node
+        else :
+            if : node.1 == "active"
+            then : Finish +("InvalidOperand" | node.2)
+            else :
+                if : node.1 == "reference"
+                then : Yield work frames (LibraryReference node.2)
+                else : Finish +("Unsupported" | node.1)
+
+:: Resume -> + _
+    + program : _
+    + work : _
+    + frames : _
+    + task : _
+    + value : _
+
+    kind : task.1
+
+    ->
+        if : kind == "leave"
+        then :
+            if : Accepts task.2 value
+            then : +(work | frames.(1 .. -2) | value)
+            else : Finish +("IncompatibleType" | task.2)
+        else :
+            if : kind == "save"
+            then : +(work | SetLocal frames task.2 value | value)
+            else :
+                if : kind == "argument"
+                then :
+                    item : InputItem task.2.1 value
+
+                    -> Supply program work frames task.2 (task.3 + item)
+                else : ResumeOperation program work frames task value
+
+:: ResumeOperation -> + _
+    + program : _
+    + work : _
+    + frames : _
+    + task : _
+    + value : _
+
+    ->
+        if : task.1 == "callee"
+        then : ApplyReference program work frames task value
+        else :
+            if : task.1 == "right"
+            then : Yield work frames (Binary task.2 task.3 value)
+            else : WithOperand work frames task.2 value

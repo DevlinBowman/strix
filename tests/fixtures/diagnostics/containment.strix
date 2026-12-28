@@ -1,0 +1,23 @@
+# Try EnableC A, then RemoveB A and EnableC A again.
+:: Container _
+    ContainsB : ^Boolean
+    C : ^Boolean
+
+:: ContainmentRule ^Invariant
+    is : ^Container
+    where : not ContainsB or not C
+
+    - Message : "C cannot be enabled while B is contained"
+    % Container
+
+:: EnableC ^Action
+    target : ^Container
+    change : C = true
+
+:: RemoveB ^Action
+    target : ^Container
+    change : ContainsB = false
+
+; A ^Container
+    ContainsB : true
+    C : false

@@ -1,0 +1,111 @@
+# Combine already-read source files into a single scope. Preserve reader
+# failures and reject duplicate names before a call can select either body.
+:: LinkPrograms -> + _
+    + units : _
+
+    joined : JoinUnits units 1 #units
+    functions : joined.2
+    names : FunctionNames functions 1 #functions
+
+    ->
+        if : joined.1 != "Program"
+        then : joined
+        else :
+            if : RepeatedName names
+            then : +("InvalidDeclaration" | FirstRepeat names 1 #names)
+            else : MakeProgram functions
+
+:: JoinUnits -> + _
+    + units : _
+    first : ^Integer
+    last : ^Integer
+
+    middle : (first + last) / 2
+    left : JoinUnits units first middle
+    right : JoinUnits units (middle + 1) last
+
+    ->
+        if : first > last
+        then : +("Program" | +())
+        else :
+            if : first == last
+            then : units.(first)
+            else :
+                if : left.1 != "Program"
+                then : left
+                else :
+                    if : right.1 != "Program"
+                    then : right
+                    else : +("Program" | left.2 + right.2)
+
+:: FunctionNames -> + ^String
+    + functions : _
+    first : ^Integer
+    last : ^Integer
+
+    middle : (first + last) / 2
+
+    ->
+        if : first > last
+        then : +()
+        else :
+            if : first == last
+            then : +(functions.(first).1)
+            else : FunctionNames functions first middle + FunctionNames functions (middle + 1) last
+
+# The prefix through the first repeated name loses one item under unique.
+:: FirstRepeat -> ^String
+    + names : ^String
+    first : ^Integer
+    last : ^Integer
+
+    middle : (first + last) / 2
+    prefix : names.(1 .. middle)
+
+    ->
+        if : first == last
+        then : names.(first)
+        else :
+            if : RepeatedName prefix
+            then : FirstRepeat names first middle
+            else : FirstRepeat names (middle + 1) last
+
+# Only function names are unique across the whole program. Sort their rows
+# once to let calls search by name without disturbing lexical binding order.
+:: MakeProgram -> + _
+    + functions : _
+
+    -> +("Program" | S.collection.sort functions)
+
+# Use the same ordering as MakeProgram. Strix has no text ordering operator,
+# so ask the collection library which of the two names sorts first.
+:: LookupFunction -> + _
+    + functions : _
+    name : ^String
+    first : ^Integer
+    last : ^Integer
+
+    middle : (first + last) / 2
+    entry : functions.(middle)
+    order : S.collection.sort +(name | entry.1)
+
+    ->
+        if : first > last
+        then : +("Undefined" | name)
+        else :
+            if : name == entry.1
+            then : +("Function" | entry)
+            else :
+                if : order.1 == name
+                then : LookupFunction functions name first (middle - 1)
+                else : LookupFunction functions name (middle + 1) last
+
+# Both the linker and the evaluator use the same standard and authored names.
+:: FindFunction -> + _
+    + functions : _
+    name : ^String
+
+    ->
+        if : S.string.find name "S." == 1
+        then : LibraryFunction name
+        else : LookupFunction functions name 1 #functions

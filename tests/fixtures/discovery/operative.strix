@@ -1,0 +1,8 @@
+# Adding these declarations supplies both requirements discovered through use.
+:: Operative _
+    Morale : ^Integer
+    Movement : ^Integer
+
+; scout ^Operative
+    Morale : 8
+    Movement : 1

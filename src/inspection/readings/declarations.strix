@@ -1,0 +1,132 @@
+# Preserve declared ancestry, opening requests and rule structure.
+:: Definition ^Declaration
+    - Marks : ":: _"
+    - Example : ":: Character _"
+    - Meaning : "Declare a definition without a parent."
+    - Reading : "Define {} with no parent."
+
+:: DerivedDefinition ^Declaration
+    - Marks : ":: ^"
+    - Example : ":: Player ^Character"
+    - Meaning : "Name the declared parent of a new definition."
+    - Reading : "Define {} with {} as its parent."
+
+:: Instance ^Live
+    - Marks : "; ^"
+    - Example : "; North ^Player"
+    - Meaning : "Request a particular live instance."
+    - Reading : "Create an instance named {} of type {}."
+
+:: AnonymousInstance ^Live
+    - Marks : "; _"
+    - Example : "; _ ^Player"
+    - Meaning : "Let the runtime allocate the instance ID."
+    - Reading : "Create an instance of type {} with an automatically assigned ID."
+
+:: AllocatedInstance ^Live
+    - Reading : "Create an instance of type {} with the automatically assigned ID {}."
+
+:: Rule ^Declaration
+    - Marks : ":: ^"
+    - Example : ":: Heal ^Action"
+    - Meaning : "Apply a Universe contract to a named rule."
+    - Reading : "Define {} as a rule of type {}."
+
+:: Decision ^Declaration
+    - Marks : ":: ^"
+    - Example : ":: Vitality ^Filter"
+    - Meaning : "Give a name to a decision with one outcome per eligible subject."
+    - Reading : "Define {} as a {} with named outcomes."
+
+:: AnonymousDecision ^Declaration
+    - Marks : ":: _"
+    - Example : ":: _ ^Filter"
+    - Meaning : "Leave the decision unnamed while naming its outcomes."
+    - Reading : "Define an anonymous {} with named outcomes."
+
+:: NamedFilter ^Declaration
+    - Marks : ":: ? ^"
+    - Example : ":: Wounded ? ^Alive and _.Life < _.FullLife"
+    - Meaning : "Name a filter with a prerequisite and an optional condition."
+    - Reading : "Define {} as a Filter selecting individuals for which {}."
+
+:: Outcome ^Binding
+    - Mark : ":"
+    - Example : "Alive : Life > 0"
+    - Meaning : "Name an outcome and state its test."
+    - Reading : "Select {} when {}."
+
+:: Fallback ^Binding
+    - Marks : ": else"
+    - Example : "Dead : else"
+    - Meaning : "Choose this outcome only when no peer test matches."
+    - Reading : "Select {} when no other outcome matches."
+
+:: Alternative ^Binding
+    - Marks : ": else"
+    - Example : "else : Dead"
+    - Meaning : "Name the next alternative after a failed test in an ordered decision."
+    - Reading : "Otherwise, consider {}."
+
+:: RuleSubject ^Binding
+    - Marks : ": ^ |"
+    - Example : "target : ^Alive | ^Critical"
+    - Meaning : "Accept membership in any of the listed alternatives."
+    - Reading : "Require {} to belong to {}."
+
+:: RulePredicate ^Binding
+    - Marks : ": ^"
+    - Example : "where : ^Alive"
+    - Meaning : "Test whether the current subject belongs to a concept."
+    - Reading : "Use the condition {} for {}."
+
+:: RuleMutation ^Binding
+    - Mark : ":"
+    - Example : "change : Life + 5"
+    - Meaning : "Supply the calculation for a proposed change."
+    - Reading : "For {}, propose {}."
+
+:: Increase ^Expression
+    - Mark : "+"
+    - Example : "change : Life + 5"
+    - Meaning : "Propose increasing a field by the right operand."
+    - Reading : "increasing {} by {}"
+
+:: Decrease ^Expression
+    - Mark : "-"
+    - Example : "change : Life - 5"
+    - Meaning : "Propose decreasing a field by the right operand."
+    - Reading : "decreasing {} by {}"
+
+:: Assignment ^Expression
+    - Example : "change : Life = 1"
+    - Meaning : "Propose replacing a field with a value."
+    - Mark : "="
+    - Reading : "setting {} to {}"
+
+:: ClassificationValue ^Classification
+    - Marks : "% :"
+    - Example : "% Review : 2"
+    - Meaning : "Classify an address and associate a value with the tag."
+    - Reading : "Classified under {} with the value {}."
+
+:: LiveInstance ^Live
+    - Mark : ";"
+    - Example : "; North"
+    - Meaning : "Inspect an existing live record at the prompt."
+    - Reading : "{} is a live instance of type {}."
+
+:: MembershipResult ^Belonging
+    - Marks : ": ^"
+    - Example : "Vitality : ^Alive"
+    - Meaning : "In a live view, report the outcome selected by a decision."
+
+:: RuleRelation ^DirectedRelationship
+    - Marks : "@ ->"
+    - Example : "@Heal target -> @South"
+    - Meaning : "In the relationship view, identify an eligible subject of a rule."
+
+:: FieldContribution ^Binding
+    - Marks : "@ . :"
+    - Example : "@North.Life : 7"
+    - Meaning : "Supply an opening value on a named instance from outside its declaration."

@@ -1,0 +1,2 @@
+# Keep the programs used for comparison outside the interpreter's own catalog.
+:: SelfHostChecks ^Project

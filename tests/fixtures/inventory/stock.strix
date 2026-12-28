@@ -1,0 +1,25 @@
+# Find items running low and take up to five units from stock.
+:: Item _
+    Count : ^Integer
+
+; pen ^Item
+    Count : 2
+
+; ink ^Item
+    Count : 6
+
+:: Stocked ^Collection
+    is : ^Item
+    where : Count > 0
+
+:: Low ^Exclusion
+    from : ^Stocked
+    unless : Count >= 3
+
+:: Take ^Adjustment
+    subject : ^Stocked
+    amount : Count - 5
+
+:: Refill ^Adjustment
+    subject : ^Low
+    amount : Count + 5

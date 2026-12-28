@@ -1,0 +1,60 @@
+# Use one-based positions for both text and ordered values. Check the guest's
+# endpoints before selecting so invalid reads report a guest diagnostic.
+:: Positional -> ^Boolean
+    type : ^String
+
+    -> type == "+" or type == "String"
+
+:: Concatenate -> + _
+    + items : _
+    tail : _
+
+    -> items + tail
+
+:: Position -> ^Integer
+    index : ^Integer
+    size : ^Integer
+
+    ->
+        if : index < 0
+        then : size + index + 1
+        else : index
+
+:: SelectPosition -> + _
+    + values : _
+
+    range : #values == 3
+    integer : values.2.1 == "Integer" and (not range or values.3.1 == "Integer")
+
+    ->
+        if : not integer
+        then : +("IncompatibleType" | ".")
+        else :
+            if : values.2.2 == 0
+            then : +("IndexOutOfBounds" | 0)
+            else :
+                if : not Positional values.1.1
+                then : +("InvalidOperand" | ".")
+                else : SelectWithin values
+
+:: SelectWithin -> + _
+    + values : _
+
+    kind : values.1.1
+    source : values.1.2
+    first : Position values.2.2 #source
+    last : Position values.3.2 #source
+
+    ->
+        if : #values == 3 and first == 1 and last == 0
+        then : +(kind | source.(1 .. 0))
+        else :
+            if : first < 1 or first > #source
+            then : +("IndexOutOfBounds" | values.2.2)
+            else :
+                if : #values == 2
+                then : ValueOf source.(first)
+                else :
+                    if : last < 1 or last > #source
+                    then : +("IndexOutOfBounds" | values.3.2)
+                    else : +(kind | source.(first .. last))

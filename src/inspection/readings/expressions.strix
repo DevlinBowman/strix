@@ -1,0 +1,180 @@
+# The parsed operator and its operands determine which phrase to compose.
+:: Expression _
+
+:: BinaryOperator ^Expression
+
+:: Addition ^BinaryOperator
+    - Example : "2 + 3"
+    - Meaning : "Add two integers."
+    - Mark : "+"
+    - Reading : "{} plus {}"
+    % Arithmetic
+
+:: Subtraction ^BinaryOperator
+    - Example : "a - b"
+    - Meaning : "Subtract the second integer from the first."
+    - Mark : "-"
+    - Reading : "{} minus {}"
+    % Arithmetic
+
+:: Multiplication ^BinaryOperator
+    - Example : "a * b"
+    - Meaning : "Multiply two integers."
+    - Mark : "*"
+    - Reading : "{} multiplied by {}"
+    % Arithmetic
+
+:: Division ^BinaryOperator
+    - Example : "a / b"
+    - Meaning : "Divide integers, truncating toward zero."
+    - Mark : "/"
+    - Reading : "{} divided by {} using integer division"
+    % Arithmetic
+
+:: Remainder ^BinaryOperator
+    - Example : "a % b"
+    - Meaning : "Return the remainder after integer division."
+    - Mark : "%"
+    - Reading : "the remainder of {} divided by {}"
+    % Arithmetic
+
+:: Equality ^BinaryOperator
+    - Example : "a == b"
+    - Meaning : "Compare the two resolved values for equality."
+    - Mark : "=="
+    - Reading : "{} is equal to {}"
+    % Comparison
+
+:: Inequality ^BinaryOperator
+    - Example : "a != b"
+    - Meaning : "Test whether the values differ."
+    - Mark : "!="
+    - Reading : "{} is not equal to {}"
+    % Comparison
+
+:: LessThan ^BinaryOperator
+    - Example : "a < b"
+    - Meaning : "Test whether the first integer is smaller."
+    - Mark : "<"
+    - Reading : "{} is less than {}"
+    % Comparison
+
+:: GreaterThan ^BinaryOperator
+    - Example : "a > b"
+    - Meaning : "Test whether the first integer is larger."
+    - Mark : ">"
+    - Reading : "{} is greater than {}"
+    % Comparison
+
+:: AtMost ^BinaryOperator
+    - Example : "a <= b"
+    - Meaning : "Test whether the first integer is at most the second."
+    - Mark : "<="
+    - Reading : "{} is less than or equal to {}"
+    % Comparison
+
+:: AtLeast ^BinaryOperator
+    - Example : "a >= b"
+    - Meaning : "Test whether the first integer is at least the second."
+    - Mark : ">="
+    - Reading : "{} is greater than or equal to {}"
+    % Comparison
+
+:: Conjunction ^BinaryOperator
+    - Example : "a and b"
+    - Meaning : "Require both conditions. Skip the second when the first fails."
+    - Mark : "and"
+    - Reading : "{} and {}"
+    % Logic
+
+:: Disjunction ^BinaryOperator
+    - Example : "a or b"
+    - Meaning : "Require either condition. Skip the second when the first succeeds."
+    - Mark : "or"
+    - Reading : "{} or {}"
+    % Logic
+
+:: Negation ^Expression
+    - Example : "not ^Alive"
+    - Meaning : "Reverse the truth of the following condition."
+    - Mark : "not"
+    - Reading : "it is not the case that {}"
+    % Logic
+
+:: Negative ^Expression
+    - Example : "-x"
+    - Meaning : "Negate a numeric expression."
+    - Mark : "-"
+    - Reading : "the negative of {}"
+
+:: Subject ^Expression
+    - Mark : "_"
+    - Example : "? _.Life < 10"
+    - Meaning : "Refer to the current candidate in a predicate."
+    - Reading : "the subject"
+
+:: Membership ^Belonging
+    - Mark : "^"
+    - Example : "not ^Alive"
+    - Meaning : "Use membership as a Boolean condition."
+    - Reading : "the subject belongs to {}"
+
+:: ParentTraversal ^Belonging
+    - Marks : "^ . .^"
+    - Example : "@North_1.^.Life"
+    - Meaning : "Follow one declared parent link before continuing the path."
+    - Reading : "the declared parent of {}"
+
+:: Group ^Expression
+    - Marks : "( ) ()"
+    - Example : "(a + b) * c"
+    - Meaning : "Keep the grouped expression together as one operand."
+    - Reading : "({})"
+
+:: ReadExpression ^Expression
+    - Reading : "Read {}."
+
+:: ReadField ^Expression
+    - Mark : ";"
+    - Example : "; North Life"
+    - Meaning : "Inspect one field on the live individual."
+    - Reading : "Read {} on the live instance {}."
+
+:: AnnotationAddress ^Address
+    - Reading : "Read the {} named {} on {}."
+
+:: Concatenation ^Expression
+    - Mark : "+"
+    - Example : "first + last"
+    - Meaning : "Concatenate two strings in order."
+    - Reading : "{} followed by {}"
+
+:: SequenceJoin ^Expression
+    - Mark : "+"
+    - Example : "hits + extras"
+    - Meaning : "Join two ordered collections by copying their outer entries in order."
+    - Reading : "{} followed by the entries of {}"
+
+:: Append ^Expression
+    - Mark : "+"
+    - Example : "items + 3"
+    - Meaning : "Append a scalar to an ordered collection as one entry."
+    - Reading : "{} with {} appended as one entry"
+
+:: Combine ^Expression
+    - Mark : "+"
+    - Example : "a + b"
+    - Meaning : "When operand types are open, combine according to their types at evaluation."
+    - Reading : "{} combined with {}"
+
+:: SubjectProperty ^Expression
+    - Reading : "the subject's {}"
+
+:: BooleanLiteral ^Expression
+    - Marks : "true false"
+    - Meaning : "Supply the Boolean truth value as written."
+
+:: ExpressionCount ^Expression
+    - Mark : "?count"
+    - Example : "items ?count == 0"
+    - Meaning : "In an expression, count the preceding value just as a prefix # would."

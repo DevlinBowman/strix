@@ -1,0 +1,11 @@
+// Match compiled declaration locations to the source excerpts shipped with
+// this helper. Development builds keep their original source locations.
+#pragma once
+
+namespace strix::editor::definitions {
+
+inline constexpr char installed[] = R"strix(@STRIX_DEFINITIONS_DIR@)strix";
+inline constexpr const char* files[] = {
+@STRIX_DEFINITION_PATHS@};
+
+} // namespace strix::editor::definitions

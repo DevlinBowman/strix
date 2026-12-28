@@ -1,0 +1,30 @@
+# Inspect the attached function without calling it. Each contract row
+# gives the owner, binding key and type. The last row describes the result.
+:: Strata.PolicyRole -> ^Atom
+    writes : ^Boolean
+    policy : _
+
+    contract : policy ?type
+    signature : ? @contract._ -> _
+
+    # A record may have exactly the right field types. Require the same
+    # result key as this function before treating a row as a return type.
+    own : ? ^Strata.PolicyRole._ -> _
+    returns : #signature > 0 and signature.-1.2 == own.-1.2
+
+    flag : true ?type
+    expected :
+        if : writes
+        then : 0 ?type
+        else : flag
+
+    # Every input and the result must have the required scalar type.
+    guard : +(flag | signature.1.3 | signature.2.3)
+    pair : +(expected | signature.1.3 | signature.2.3 | signature.3.3)
+    ->
+        if : returns and writes and #signature == 2 and #(S.collection.unique guard) == 1
+        then : Guard
+        else :
+            if : returns and #signature == 3 and #(S.collection.unique pair) == 1
+            then : Result
+            else : Incompatible

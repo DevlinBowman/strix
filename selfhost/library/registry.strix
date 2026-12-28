@@ -1,0 +1,73 @@
+# Walk only the standard registry. Contract rows supply argument types and
+# arity, and only a function with a result can be used as an expression.
+:: LibraryName -> ^Boolean
+    name : ^String
+
+    -> S.string.contains name "." and S.pattern.match name "^(S|Strix)\\.[A-Za-z]\\w*(\\.[A-Za-z]\\w*)*$"
+
+:: LibraryFunction -> + _
+    name : ^String
+
+    path : S.string.split name "."
+    entry : FollowLibrary @Strix path 2
+    target : entry.3
+    contract : target ?type
+    signature : ? @contract._ -> _
+
+    ->
+        if : #entry == 0
+        then : +("Undefined" | name)
+        else :
+            if : #signature == 0 or S.convert.string signature.-1.2 != "->"
+            then : +("IncompatibleType" | name)
+            else :
+                parameters : LibraryInputs signature 1
+                result : LibraryType signature.-1.3
+
+                -> +("Library" | +(name | parameters | target | result))
+
+:: FollowLibrary -> + _
+    subject : _
+    + path : ^String
+    position : ^Integer
+
+    fields : ? @subject._ -> _
+    entry : LibraryField fields path.(position) #fields
+
+    ->
+        if : #entry == 0 or position == #path
+        then : entry
+        else : FollowLibrary entry.3 path (position + 1)
+
+:: LibraryField -> + _
+    + fields : _
+    key : ^String
+    index : ^Integer
+
+    ->
+        if : index == 0
+        then : +()
+        else :
+            if : S.convert.string fields.(index).2 == key
+            then : fields.(index)
+            else : LibraryField fields key (index - 1)
+
+:: LibraryInputs -> + _
+    + signature : _
+    position : ^Integer
+
+    row : signature.(position)
+    parameter : +(S.convert.string row.2 | LibraryType row.3)
+
+    ->
+        if : position == #signature
+        then : +()
+        else : +(parameter) + LibraryInputs signature (position + 1)
+
+:: LibraryType -> ^String
+    requirement : _
+
+    ->
+        if : IsOrdered requirement
+        then : OrderedType (S.convert.string requirement.1)
+        else : S.convert.string requirement

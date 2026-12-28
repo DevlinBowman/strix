@@ -1,0 +1,22 @@
+# Use the same addresses for ordered values and the characters of captured text.
++ hits : 3 | 2 | 1
+arrival : $text.'arrival.txt'
+
+:: Last -> _
+    items : _
+
+    -> @items.-1
+
+:: Total -> ^Integer
+    + items : ^Integer
+
+    ->
+        if : #items == 0
+        then : 0
+        else : items.-1 + Total items.(1 .. -2)
+
+S.print @arrival.(1 .. 6)
+S.print #hits
+S.print Last hits
+S.print Total hits
+@hits.(-1 .. 1) >> S.print _

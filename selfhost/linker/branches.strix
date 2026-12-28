@@ -1,0 +1,45 @@
+# Only a common result or an external requirement constrains both branches.
+# Indexing text preserves text. A slice also preserves its source's item type.
+:: InferChoice -> + _
+    + state : _
+    slot : ^Integer
+    + inputs : _
+
+    test : RequireSlot state inputs.1 "Boolean"
+    yes : test.1.(inputs.2)
+    no : test.1.(inputs.3)
+    common :
+        if : test.1.(slot) != "_"
+        then : test
+        else :
+            if : yes == no or no == "_"
+            then : InferResult test slot yes
+            else :
+                if : yes == "_"
+                then : InferResult test slot no
+                else : test
+
+    output : common.1.(slot)
+    first : RequireSlot common inputs.2 output
+    both : RequireSlot first inputs.3 output
+
+    ->
+        if : Primitive both.1.(inputs.2) and Primitive both.1.(inputs.3)
+        then : UnifySlots both inputs.2 inputs.3
+        else : both
+
+:: InferPosition -> + _
+    + state : _
+    slot : ^Integer
+    + inputs : _
+
+    positions : RequireItems state inputs "Integer" 2 #inputs
+    source : positions.1.(inputs.1)
+
+    ->
+        if : source == "String" or (source.1 == "+" and #inputs == 3)
+        then : InferResult positions slot source
+        else :
+            if : source.1 == "+" and #source > 1
+            then : InferResult positions slot source.(2 .. -1)
+            else : positions

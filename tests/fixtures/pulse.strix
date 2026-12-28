@@ -1,0 +1,53 @@
+# Each hit uses the same protection rule. A reward receives only the
+# losses supplied by the current pulse and can use a pre-hit limit.
+:: Unit _
+    Life : ^Integer
+    Ward : ^Integer
+
+; left ^Unit
+    Life : 12
+    Ward : 2
+
+; middle ^Unit
+    Life : 12
+    Ward : 0
+
+; right ^Unit
+    Life : 4
+    Ward : 0
+
+; caster ^Unit
+    Life : 0
+    Ward : 0
+
+:: Unblocked -> ^Integer
+    ; unit : ^Unit
+    amount : ^Integer
+    ->
+        if : unit.Ward >= amount
+        then : 0
+        else : amount - unit.Ward
+
+:: Deal ^Adjustment
+    subject : ^Unit
+    damage : ^Integer
+    amount : Life - Unblocked subject damage
+
+:: CappedGain -> ^Integer
+    total : ^Integer
+    limit : ^Integer
+    ->
+        if : total > limit
+        then : limit
+        else : total
+
+:: Gain ^Adjustment
+    subject : ^Unit
+    lost : ^Integer
+    amount : Life + lost
+
+:: LimitedGain ^Adjustment
+    subject : ^Unit
+    lost : ^Integer
+    limit : ^Integer
+    amount : Life + CappedGain lost limit

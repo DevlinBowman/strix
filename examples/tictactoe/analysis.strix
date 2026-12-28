@@ -1,0 +1,11 @@
+# Test a whole legal move and ask what it would establish for the same player.
+:: WinningMove -> ^Boolean
+    ; square : ^Square
+    ; player : ^Player
+
+    move : [Play square player]
+
+    ->
+        if : ? move
+        then : move => Wins player
+        else : false

@@ -1,0 +1,4 @@
+# Group the native and Strata Universe contracts for editor navigation.
+:: Contracts ^Project
+    Universe : "src/language/native.strix"
+    Universe : "universes/strata.strix"

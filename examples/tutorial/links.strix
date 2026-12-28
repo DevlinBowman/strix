@@ -1,0 +1,20 @@
+# Supply the opening links and let control change independently of ownership.
+@c1.Owner -> @North
+@c1.Controller -> @North
+@c2.Owner -> @South
+@c2.Controller -> @South
+@c3.Owner -> @South
+@c3.Controller -> @South
+@c4.Owner -> @North
+@c4.Controller -> @South
+@c5.Owner -> @South
+@c5.Controller -> @South
+
+:: OwnerLife -> ^Integer
+    ; card : ^Card
+    -> card.Owner.Life
+
+:: ChangeControl ^Action
+    target : ^Card
+    ; player : ^Player
+    change : Controller = player

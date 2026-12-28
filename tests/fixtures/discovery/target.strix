@@ -1,0 +1,5 @@
+# Follow a piece's own ability to the identity it selects, without executing it.
+:: TargetOf -> _
+    piece : ^Piece
+
+    -> piece.Ability.target

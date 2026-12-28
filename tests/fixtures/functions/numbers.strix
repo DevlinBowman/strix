@@ -1,0 +1,26 @@
+# These functions need no game declarations or live instances.
+:: Max -> ^Integer
+    left : ^Integer
+    right : ^Integer
+
+    ->
+        if : left > right
+        then : left
+        else : right
+
+:: Double -> _
+    value : _
+
+    -> value + value
+
+:: Factorial -> ^Integer
+    value : ^Integer
+
+    ->
+        if : value <= 1
+        then : 1
+        else :
+            previous : value - 1
+            product : Factorial previous
+
+            -> value * product

@@ -1,0 +1,93 @@
+# Scope distinguishes native types, contract slots and addresses that share a spelling.
+:: IntegerType ^Belonging
+    - Marks : "^Integer ^"
+    - Example : "Life : ^Integer"
+    - Meaning : "Require a signed 32-bit integer."
+
+:: BooleanType ^Belonging
+    - Marks : "^Boolean ^"
+    - Example : "Ready : ^Boolean"
+    - Meaning : "Require a Boolean value, true or false."
+
+:: StringType ^Belonging
+    - Marks : "^String ^"
+    - Example : "Name : ^String"
+    - Meaning : "Require a string of text."
+
+:: AtomType ^Belonging
+    - Marks : "^Atom ^"
+    - Example : "Color : ^Atom"
+    - Meaning : "Require an unquoted atom."
+
+:: SelectorType ^Belonging
+    - Marks : "^Selector ^ :"
+    - Example : "is : ^Selector"
+    - Meaning : "Designate the clause that supplies the eligible set in a Universe contract."
+
+:: PredicateType ^Belonging
+    - Marks : "^Predicate ^ :"
+    - Example : "where : ^Predicate"
+    - Meaning : "Designate the clause that tests a candidate in a Universe contract."
+
+:: MutationType ^Belonging
+    - Marks : "^Mutation ^ :"
+    - Example : "change : ^Mutation"
+    - Meaning : "Designate the clause that proposes a write in a Universe contract."
+
+:: AddressedInput ^Address
+    - Marks : "@ ."
+    - Example : "-> @items.1"
+    - Meaning : "Start at a function parameter or local and read the addressed value."
+
+:: ReferenceValue ^Address
+    - Marks : "@ :"
+    - Example : "Owner : @North"
+    - Meaning : "Supply a reference as the value of a property."
+
+:: UniverseMethod ^Address
+    - Marks : "@ :"
+    - Example : "keeps : @Exclusion.Keeps"
+    - Meaning : "In a Universe contract, name the function implementing a policy."
+
+:: SubjectPath ^Address
+    - Marks : "_ ."
+    - Example : "_.Life"
+    - Meaning : "Follow a field on the current subject."
+
+:: TypeRelationship ^DirectedRelationship
+    - Reading : "Require {} to point to one or more live instances satisfying {}."
+
+:: SelectionBinding ^Binding
+    - Marks : ": ^"
+    - Example : "team : ^Alive"
+    - Meaning : "Bind a name to the current membership of a selection. Recompute it on each read."
+    - Reading : "Bind {} to the current members of {}."
+
+:: DrawBinding ^Binding
+    - Mark : ":"
+    - Example : "pick : team ?random"
+    - Meaning : "Draw once on submission and retain the chosen value."
+
+:: UnknownName ^Address
+    - Reading : "No declaration or binding named {} was found in this World."
+
+:: UnknownAddress ^Address
+    - Reading : "Unknown address @{}."
+
+:: CaseSensitive ^Address
+    - Reading : "Names are case-sensitive."
+
+:: FieldOwners ^Address
+    - Reading : "{} is a field. Choose a declaration to inspect."
+
+:: BrowseWorld ^Address
+    - Reading : "Use :help world to browse the available names."
+
+:: ProvidedField ^Binding
+    - Reading : "{} is supplied at runtime with type {}."
+
+:: StoredBinding ^Binding
+    - Reading : "{} holds a stored value. Use :context {} to inspect it."
+
+:: LiveBinding ^Binding
+    - Reading : "{} retains a live calculation or selection. Use :context {} to inspect its current result."

@@ -1,0 +1,29 @@
+# Rotate both axes and spend a turn together. An intermediate diagonal would
+# violate Cardinal, so every row reads the facing established before the turn.
+:: Piece _
+    FacingX : ^Integer
+    FacingY : ^Integer
+    Turns : ^Integer
+
+:: Cardinal ^Invariant
+    is : ^Piece
+    where : FacingX * FacingX + FacingY * FacingY == 1
+
+:: North ? ^Piece and _.FacingX == 0 and _.FacingY == 1
+:: CanTurn ? ^Piece and _.Turns < 2
+
+:: TurnRight ^Action
+    target : ^CanTurn
+    change :
+        FacingX = FacingY
+        FacingY = -FacingX
+        Turns + 1
+
+:: TurnLeft ^Action
+    target : ^CanTurn
+    change : FacingY = FacingX | FacingX = -FacingY | Turns + 1
+
+; Ada ^Piece
+    FacingX : 0
+    FacingY : 1
+    Turns : 0

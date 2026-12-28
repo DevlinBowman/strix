@@ -1,0 +1,3 @@
+# Run the manual exercises together with the loss and gain policies.
+:: Tutorial ^Project
+    Universe : "../../universes/strata.strix"

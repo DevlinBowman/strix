@@ -1,0 +1,33 @@
+# Share one lexical pass across all the expressions in a source file. Preserve
+# the row prefix and the physical line count for the declaration reader.
+:: SourceLines -> + ^String
+    source : ^String
+
+    prefix : "(?m)^[ \\t\\r\\f]*(?:(?:#|//|::)[^\\n]*|->(?:[ \\t\\r\\f]+|$)|[^:\\n]+:|[^\\n]+)"
+    tokens : S.pattern.matches source (prefix + "|\\n|" + TokenPattern)
+
+    # A physical newline is a token. Prepending one separator per token makes
+    # it a pair of newlines, even on adjacent blank lines and at end of file.
+    separated : S.string.join (+("") + tokens) "\n"
+
+    -> S.string.split separated "\n\n"
+
+# Each nonempty row starts with its original key, followed by expression
+# tokens. Keep tokens separate from the key throughout scope reading.
+:: SourceRow -> + _
+    text : ^String
+
+    parts : S.string.split (S.string.trim text) "\n"
+    key : S.string.trim parts.1
+
+    -> +(key | S.collection.slice parts 2 (#parts - 1))
+
+:: TokenPattern -> ^String
+    # Spaces distinguish F -3 from F - 3 and F +(x) from F + (x).
+    quoted : "\"(?:[^\"\\\\\\n]|\\\\.)*\""
+    symbol : "[A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*"
+    address : "[@^]" + symbol + "(?:\\._)?"
+    operators : "[0-9]+|==|!=|<=|>=|\\.\\.|\\?type|[ \\t\\r\\f]*->"
+    signed : "[ \\t\\r\\f]+[+-][ \\t\\r\\f]*"
+
+    -> S.string.join +(quoted | address | symbol | operators | signed | "\\S") "|"

@@ -1,0 +1,44 @@
+# Reserve every name in a lexical block before lowering any of its definitions.
+# A local slot points at its initializer, which stays lazy until the first read.
+:: BindSlots -> + _
+    + bindings : _
+    base : ^Integer
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : +()
+        else :
+            if : first == last
+            then : +(+(bindings.(first).1 | base + first))
+            else :
+                middle : (first + last) / 2
+                left : BindSlots bindings base first middle
+                right : BindSlots bindings base (middle + 1) last
+
+                -> left + right
+
+:: BindingSlot -> ^Integer
+    + scope : _
+    name : ^String
+
+    index : RowIndex scope name
+
+    ->
+        if : index == 0
+        then : 0
+        else : scope.(index).2
+
+:: CompileBlock -> + _
+    + node : _
+    + scope : _
+    base : ^Integer
+
+    locals : node.2
+    nested : scope + BindSlots locals base 1 #locals
+    bindings : CompileRange locals nested (base + #locals) 1 #locals true
+    prefix : bindings.1 + bindings.2
+    result : CompileNode node.3 nested (base + #prefix)
+
+    -> +(result.1 | prefix + result.2)

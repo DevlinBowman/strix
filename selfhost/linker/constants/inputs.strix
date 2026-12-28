@@ -1,0 +1,67 @@
+# Inspect arguments in order, including those of opaque calls. Branches
+# and logical operators visit a second input only if the first demands it.
+:: InspectSlot -> + _
+    + body : _
+    + state : _
+
+    task : state.1.-1
+    work : state.1.(1 .. -2)
+    slot : task.1
+    cursor : task.2
+    values : state.2
+    seen : state.3
+    node : body.3.(slot - #body.2)
+
+    next : NextConstant node values cursor
+    pending : work + +(+(slot | next))
+    result : ConstantResult node values cursor
+
+    ->
+        if : next > 0
+        then : InspectValue body pending values seen node.3.(next)
+        else :
+            if : result.1 == "_"
+            then : +(work | values | seen)
+            else :
+                if : Primitive result.1
+                then : +(work | ReplaceRow values slot result | seen)
+                else : result
+
+:: NextConstant -> ^Integer
+    + node : _
+    + values : _
+    cursor : ^Integer
+
+    kind : node.1
+    op : node.2
+    inputs : node.3
+    left : values.(inputs.1)
+
+    ->
+        if : kind == "projection" or kind == "relation" or cursor == #inputs
+        then : 0
+        else :
+            if : cursor == 0
+            then : 1
+            else :
+                if : kind == "choice"
+                then : ConstantBranch left cursor
+                else :
+                    if : kind == "binary" and (op == "and" or op == "or")
+                    then :
+                        if : left.1 == "_" or left.2 == (op == "or")
+                        then : 0
+                        else : 2
+                    else : cursor + 1
+
+:: ConstantBranch -> ^Integer
+    + test : _
+    cursor : ^Integer
+
+    ->
+        if : cursor != 1 or test.1 == "_"
+        then : 0
+        else :
+            if : test.2
+            then : 2
+            else : 3

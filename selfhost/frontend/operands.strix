@@ -1,0 +1,75 @@
+# Distinguish literals, names and standard references before gathering the
+# operands of a call. Only a grouped argument may itself consume arguments.
+:: ReadAtom -> + _
+    + tokens : ^String
+    start : ^Integer
+    application : ^Boolean
+
+    word : tokens.(start)
+    next : start + 1
+    quoted : #word >= 2 and word.1 == "\"" and word.-1 == "\""
+
+    ->
+        if : DecimalToken word
+        then : ReadInteger word false next
+        else :
+            if : word == "true" or word == "false"
+            then : +(next | +("Boolean" | word == "true"))
+            else :
+                if : quoted
+                then : +(next | +("String" | ReadString word))
+                else :
+                    if : word == "?"
+                    then : ReadQuestion tokens start
+                    else : ReadName tokens start application
+
+:: ReadName -> + _
+    + tokens : ^String
+    start : ^Integer
+    application : ^Boolean
+
+    word : tokens.(start)
+    name :
+        if : S.string.find word "^Strix." == 1
+        then : RegistryKey word.(2 .. -1)
+        else : word
+
+    reference : #name > 1 and name.1 == "@"
+    subject : name.(2 .. -1)
+
+    ->
+        if : reference and RegistryName subject
+        then : +(start + 1 | +("reference" | RegistryKey subject | +()))
+        else :
+            if : not IdentifierToken name and not LibraryName name
+            then : +(0 | +())
+            else :
+                if : application
+                then : ReadBatches tokens (ReadArgument tokens (start + 1) name +()) 2
+                else : +(start + 1 | +("name" | name))
+
+:: ReadArgument -> + _
+    + tokens : ^String
+    position : ^Integer
+    name : ^String
+    + inputs : _
+
+    word : tokens.(position)
+    signed : #word > 1 and word.-1 == "-" and DecimalToken tokens.(position + 1)
+    ordered : #word > 1 and word.-1 == "+" and tokens.(position + 1) == "("
+    infix : not signed and not ordered and Precedence (S.string.trim word) > 0
+    boundary : word == "" or word == ")" or word == "|" or word == "." or word == ".." or word == "?type"
+
+    ->
+        if : boundary or infix
+        then :
+            if : #inputs == 0
+            then : +(position | +("name" | name))
+            else : +(position | +("call" | name | inputs))
+        else :
+            operand : ReadOperand tokens position false
+
+            ->
+                if : operand.1 == 0
+                then : operand
+                else : +("arguments" | operand.1 | name | inputs + +(operand.2))

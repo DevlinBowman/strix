@@ -1,0 +1,22 @@
+# Two copies share Ada's definition. Only a hit on a particular copy changes its Life.
+:: Player _
+    Life : ^Integer
+
+:: Ada ^Player
+    Life : 10
+
+; Ada_1 ^Ada
+
+; Ada_2 ^Ada
+
+:: Wounded ^Filter
+    is : ^Player
+    where : Life < ^.Life
+
+:: Hit ^Action
+    target : ^Player
+    change : Life - 5
+
+:: Restore ^Action
+    target : ^Wounded
+    change : Life = ^.Life

@@ -1,0 +1,54 @@
+# A ward reduces each damage request until it is broken. Direct loss bypasses it.
+:: Warded ^Filter
+    is : ^Alive
+    where : Ward > 0
+
+:: Unwarded ^Exclusion
+    from : ^Alive
+    unless : ^Warded
+
+:: RaiseWard ^Gain
+    target : ^Unwarded
+    points : ^Integer
+    change : Ward = points
+
+:: BreakWard ^Loss
+    target : ^Warded
+    points : ^Integer
+    change : Ward - points
+
+:: Unblocked -> ^Integer
+    ; player : ^Player
+    points : ^Integer
+
+    ward : player.Ward
+    ->
+        if : points <= ward
+        then : 0
+        else : points - ward
+
+:: Damage ^Loss
+    target : ^Alive
+    points : ^Integer
+    change : Life - Unblocked target points
+
+:: LoseLife ^Loss
+    target : ^Alive
+    points : ^Integer
+    change : Life - points
+
+# Bound the gain before adding it, even when the request is a large integer.
+:: Restorable -> ^Integer
+    ; player : ^Player
+    points : ^Integer
+
+    missing : player.FullLife - player.Life
+    ->
+        if : points > missing
+        then : missing
+        else : points
+
+:: Restore ^Gain
+    target : ^Wounded
+    points : ^Integer
+    change : Life + Restorable target points

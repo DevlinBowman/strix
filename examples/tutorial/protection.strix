@@ -1,0 +1,39 @@
+# Demonstrate how a rule and its Universe policy both contribute to a change.
+:: RaiseWard ^Gain
+    target : ^Alive
+    points : ^Integer
+    change : Ward = points
+
+:: Max -> ^Integer
+    left : ^Integer
+    right : ^Integer
+
+    ->
+        if : left > right
+        then : left
+        else : right
+
+:: Unblocked -> ^Integer
+    ; player : ^Player
+    points : ^Integer
+    -> Max (points - player.Ward) 0
+
+:: Strike ^Loss
+    target : ^Alive
+    points : ^Integer
+    change : Life - Unblocked target points
+
+:: Restorable -> ^Integer
+    ; player : ^Player
+    points : ^Integer
+
+    missing : player.FullLife - player.Life
+    ->
+        if : points > missing
+        then : missing
+        else : points
+
+:: Restore ^Gain
+    target : ^Wounded
+    points : ^Integer
+    change : Life + Restorable target points

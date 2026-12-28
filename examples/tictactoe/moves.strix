@@ -1,0 +1,31 @@
+# Derive the turn and legal moves from the board. Only Play writes a square.
+:: Count -> ^Integer
+    ; mark : ^Mark
+
+    -> (? _.Mark -> @mark) ?count
+
+:: Game _
+; game ^Game
+
+:: Won ^Filter
+    is : ^Game
+    where : Wins @X or Wins @O
+    else : Drawn
+    where : Count @blank == 0
+    else : Playing
+
+:: Next -> ^Boolean
+    ; player : ^Player
+
+    xs : Count @X
+    os : Count @O
+
+    -> (player == @X and xs == os) or (player == @O and xs == os + 1)
+
+:: Turn ? ^Player and (? @Playing.is -> @game) and Next _
+:: Playable ? ^Empty and (? @Playing.is -> @game)
+
+:: Play ^Action
+    target : ^Playable
+    ; player : ^Turn
+    change : Mark = player

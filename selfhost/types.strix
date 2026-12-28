@@ -1,0 +1,73 @@
+# Share the guest's type names between annotations and evaluation. An ordered
+# contract keeps its item requirement even when the value is empty.
+:: Primitive -> ^Boolean
+    name : ^String
+
+    -> name == "Integer" or name == "Boolean" or name == "String" or name == "Atom"
+
+:: ValueKind -> ^Boolean
+    name : ^String
+
+    -> name == "+" or name == "Reference" or Primitive name
+
+:: Annotation -> ^String
+    text : ^String
+
+    ->
+        if : text == "_" or text == ""
+        then : "_"
+        else :
+            if : #text > 1 and text.1 == "^" and Primitive text.(2 .. -1)
+            then : text.(2 .. -1)
+            else : ""
+
+:: Contract -> ^String
+    ordered : ^Boolean
+    text : ^String
+
+    type : Annotation text
+
+    ->
+        if : not ordered or type == ""
+        then : type
+        else : OrderedType type
+
+:: OrderedType -> ^String
+    item : ^String
+
+    ->
+        if : item == "_"
+        then : "+"
+        else : "+" + item
+
+:: Accepts -> ^Boolean
+    expected : ^String
+    + value : _
+
+    actual : value.1
+
+    ->
+        if : expected == "_" or expected == actual
+        then : ValueKind actual
+        else :
+            if : actual == "+" and #expected > 1 and expected.1 == "+"
+            then : ItemsMatch value.2 expected.(2 .. -1) 1 #value.2
+            else : false
+
+# Keep depth proportional to the number of splits, even for long inputs.
+:: ItemsMatch -> ^Boolean
+    + items : _
+    expected : ^String
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : true
+        else :
+            if : first == last
+            then : ValueType items.(first) == expected
+            else :
+                middle : (first + last) / 2
+
+                -> ItemsMatch items expected first middle and ItemsMatch items expected (middle + 1) last

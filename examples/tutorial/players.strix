@@ -1,0 +1,45 @@
+# Show how a player's current Life determines which actions can affect them.
+:: Player _
+    Life : ^Integer
+    FullLife : ^Integer
+    Ward : ^Integer
+
+; North ^Player
+    Life : 10
+    FullLife : 10
+    Ward : 0
+
+; South ^Player
+    Life : 5
+    FullLife : 10
+    Ward : 0
+
+:: Vitality ^Filter
+    is : ^Player
+    Alive : Life > 0
+    Critical : Life == 0
+    Dead : Life < 0
+
+:: Wounded ^Filter
+    is : ^Alive
+    where : Life < FullLife
+
+:: Heal ^Action
+    target : ^Wounded
+    change : Life + 5
+
+:: Hit ^Action
+    target : ^Alive | ^Critical
+    change : Life - 5
+
+:: Revive ^Action
+    target : ^Critical | ^Dead
+    change : Life = 1
+
+:: RemainingLife -> ^Integer
+    ; subject : ^Alive
+    -> subject.Life
+
+:: VitalityOf -> _
+    ; subject : ^Player
+    -> subject.Vitality

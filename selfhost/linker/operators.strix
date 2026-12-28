@@ -1,0 +1,87 @@
+# Infer scalar operations and the three meanings of addition. An unknown
+# left operand can still be a collection even when the right operand is scalar.
+:: InferOperator -> + _
+    + state : _
+    slot : ^Integer
+    op : ^String
+    + inputs : _
+
+    ->
+        if : op == "#"
+        then : state
+        else :
+            if : op == "+"
+            then : InferSum state slot inputs.1 inputs.2
+            else :
+                if : op == "==" or op == "!="
+                then :
+                    result : InferResult state slot "Boolean"
+                    scalar : Primitive result.1.(inputs.1) or Primitive result.1.(inputs.2)
+
+                    ->
+                        if : scalar
+                        then : UnifySlots result inputs.1 inputs.2
+                        else : result
+                else :
+                    logical : op == "not" or op == "and" or op == "or"
+                    comparison : op == "<" or op == "<=" or op == ">" or op == ">="
+                    output : NumericOrLogical (logical or comparison)
+                    result : InferResult state slot output
+
+                    -> RequireItems result inputs (NumericOrLogical logical) 1 #inputs
+
+:: NumericOrLogical -> ^String
+    logical : ^Boolean
+
+    ->
+        if : logical
+        then : "Boolean"
+        else : "Integer"
+
+:: InferSum -> + _
+    + state : _
+    slot : ^Integer
+    left : ^Integer
+    right : ^Integer
+
+    output : state.1.(slot)
+    first : state.1.(left)
+    last : state.1.(right)
+
+    ->
+        if : first.1 == "+" or output.1 == "+"
+        then : InferAppend (InferResult state slot "+") slot left right
+        else :
+            if : first == "_" and output == "_"
+            then :
+                if : last.1 == "+"
+                then : InferResult (RequireSlot state left "+") slot "+"
+                else : state
+            else :
+                type :
+                    if : first == "String" or output == "String" or (first == "_" and last == "String")
+                    then : "String"
+                    else : "Integer"
+
+                result : InferResult state slot type
+                start : RequireSlot result left type
+
+                -> RequireSlot start right type
+
+:: InferAppend -> + _
+    + state : _
+    slot : ^Integer
+    left : ^Integer
+    right : ^Integer
+
+    output : state.1.(slot)
+    start : RequireSlot state left output
+    tail : start.1.(right)
+
+    ->
+        if : #start > 3 or output == "+" or tail == "_"
+        then : start
+        else :
+            if : tail.1 == "+"
+            then : RequireSlot start right output
+            else : RequireSlot start right output.(2 .. -1)

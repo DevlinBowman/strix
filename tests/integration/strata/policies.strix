@@ -1,0 +1,30 @@
+# Exercise optional policy references independently of the standard universe.
+:: Filter _
+    is : ^Selector
+    where : ^Predicate
+    matches : @Filter.Matches
+
+:: Filter.Matches -> ^Boolean
+    is : ^Boolean
+    where : ^Boolean
+
+    -> is and where
+
+# Only an eligible target reaches this additional decision.
+:: Action _
+    target : ^Selector
+    change : ^Mutation
+    decide : @Action.Decide
+    propose : @Action.Change
+
+:: Action.Decide -> ^Boolean
+    target : ^Boolean
+
+    -> target
+
+# The rule proposes the next value. A universe can constrain that proposal.
+:: Action.Change -> ^Integer
+    value : ^Integer
+    proposed : ^Integer
+
+    -> proposed

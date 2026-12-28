@@ -1,0 +1,18 @@
+# Share the evaluation budgets and signed integer bounds between the
+# reader, linker and evaluator.
+:: StepLimit -> ^Integer
+    -> 512
+
+# A small group of consecutive steps keeps the host call stack bounded.
+:: StepBatchSize -> ^Integer
+    -> 8
+
+# Match the native discovery limit on distinct slots visited per function.
+:: ConstantSlotLimit -> ^Integer
+    -> 256
+
+:: MinimumInteger -> ^Integer
+    -> -2147483648
+
+:: MaximumInteger -> ^Integer
+    -> 2147483647

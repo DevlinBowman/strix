@@ -1,0 +1,3 @@
+# Interpret all deck declarations under the shared Strata Universe.
+:: Decks ^Project
+    Universe : "../../../universes/strata.strix"

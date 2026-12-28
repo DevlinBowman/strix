@@ -1,0 +1,13 @@
+# Inspect :issues, then try Share 12 0 and Share 12 3.
+:: Broken -> ^Integer
+    amount : ^Integer
+    result : amount / 0
+
+    -> result
+
+:: Share -> ^Integer
+    amount : ^Integer
+    divisor : ^Integer
+    result : amount / divisor
+
+    -> result

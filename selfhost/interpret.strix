@@ -1,0 +1,38 @@
+# Connect source reading, graph compilation and execution. ReadProgram keeps
+# the compiled functions available for inspection and repeated calls.
+:: ReadProgram -> + _
+    source : ^String
+
+    -> CompileProgram (ParseSource source)
+
+# Compile a prompt expression in its own scope without wrapping it in source.
+:: CompileExpression -> + _
+    text : ^String
+
+    read : ReadExpression (S.pattern.matches text TokenPattern) 1
+    declaration : +("<expression>" | +() | read.2 | "_" | 1)
+
+    ->
+        if : read.1 == 0
+        then : read.2
+        else : MakeProgram +(CompileFunction declaration "<expression>")
+
+:: Interpret -> + _
+    source : ^String
+    name : ^String
+    + arguments : _
+
+    -> Evaluate (ReadProgram source) name arguments
+
+:: Evaluate -> + _
+    + program : _
+    name : ^String
+    + arguments : _
+
+    ->
+        if : program.1 == "Program"
+        then : Invoke program.2 name arguments
+        else :
+            if : program.1 == "Syntax"
+            then : +("InvalidOperand" | "Syntax")
+            else : program

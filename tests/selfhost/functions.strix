@@ -1,0 +1,71 @@
+# Exercise the same names, scopes and operations through both interpreters.
+# The guest's Interpret must be independent of the interpreter's entry point.
+:: Interpret -> ^Integer
+    n : ^Integer
+
+    -> Difference (Adjust n) (Adjust 2)
+
+:: Adjust -> _
+    x : _
+
+    -> (x+2)*3 - 8 / 2 % 3
+
+:: Difference -> ^Integer
+    left : ^Integer
+    right : ^Integer
+
+    -> left - right - 1
+
+:: Choice -> ^Integer
+    n : ^Integer
+
+    -> answer + factor + answer
+    answer :
+        if : n == 0
+        then : 0
+        else :
+            factor : 10 / n
+
+            -> factor + outside
+
+    outside : factor
+    factor : 2
+    unused : 1 / 0
+
+:: Countdown -> ^Integer
+    n : ^Integer
+
+    ->
+        if : n <= 0
+        then : 0
+        else : Countdown (n - 1)
+
+:: IsNegative -> ^Boolean
+    n : ^Integer
+
+    -> -n > 0
+
+:: Quotient -> ^Integer
+    n : ^Integer
+
+    -> 19 / n
+
+:: Cycle -> _
+    left : right
+    right : left
+
+    -> left
+
+:: Guard -> ^Boolean
+    n : ^Integer
+    enabled : ^Boolean
+
+    -> enabled and (n == 0 or not (10 / n < 2))
+
+:: Message -> ^String
+    subject : ^String
+
+    -> subject + " runs"
+
+:: Signed -> ^Integer
+    -> Difference -3 (-5)

@@ -1,0 +1,30 @@
+# Player Life determines the targets of the duel actions.
+:: Vitality ^Filter
+    is : ^Player
+    Alive : Life > 0
+    Critical : Life == 0
+    Dead : Life < 0
+
+:: Wounded ^Filter
+    is : ^Alive
+    where : Life < FullLife
+
+:: Hit ^Action
+    target : ^Alive | ^Critical
+    change : Life - 5
+
+:: Heal ^Action
+    target : ^Wounded
+    change : Life + 5
+
+:: Revive ^Action
+    target : ^Critical | ^Dead
+    change : Life = 1
+
+:: RemainingLife -> ^Integer
+    ; subject : ^Alive
+    -> subject.Life
+
+:: VitalityOf -> _
+    ; subject : ^Player
+    -> subject.Vitality

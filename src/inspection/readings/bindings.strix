@@ -1,0 +1,132 @@
+# Distinguish property requirements, defaults and values supplied at opening.
+:: PropertyRequirement ^Binding
+    - Marks : ": ^"
+    - Example : "Life : ^Integer"
+    - Meaning : "Require a property of the stated type."
+    - Reading : "With a property named {}, which must be of type {}."
+
+:: ClauseRequirement ^Binding
+    - Reading : "With a clause named {} serving as the {}."
+
+:: ReferenceRequirement ^Binding
+    - Marks : ": ^"
+    - Example : "Owner : ^Player"
+    - Meaning : "Require one reference to a definition or individual satisfying the type."
+    - Reading : "With a property named {}, which must refer to a definition or instance satisfying {}."
+
+:: LiveRequirement ^Binding
+    - Marks : "; : ^"
+    - Example : "; Owner : ^Player"
+    - Meaning : "Require one live individual as the property value."
+    - Reading : "With a property named {}, which must refer to a live instance of type {}."
+
+:: PropertyDefault ^Binding
+    - Mark : ":"
+    - Example : "Life : 10"
+    - Meaning : "Supply a default on a definition."
+    - Reading : "With the property {} defaulting to {}."
+
+:: PropertyInitialValue ^Binding
+    - Mark : ":"
+    - Example : "Life : 7"
+    - Meaning : "Supply an opening value on an instance."
+    - Reading : "With the property {} initially set to {}."
+
+:: RelationshipRequirement ^DirectedRelationship
+    - Marks : "-> ^"
+    - Example : "Owner -> ^Player"
+    - Meaning : "Require at least one live destination, each satisfying the stated type."
+    - Reading : "With a relationship named {}, which must point to one or more live instances satisfying {}."
+
+:: RelationshipValue ^DirectedRelationship
+    - Marks : "-> @"
+    - Example : "Owner -> @North"
+    - Meaning : "Link the enclosing individual to a destination."
+    - Reading : "With the relationship {} pointing to {}."
+
+:: Table ^Binding
+    - Mark : ":"
+    - Example : "Counts :"
+    - Meaning : "Begin a table whose rows follow the binding."
+    - Reading : "With a table named {}."
+
+:: TableEntry ^Binding
+    - Marks : "@ :"
+    - Example : "@Guard : 5"
+    - Meaning : "Associate a particular definition with a scalar value."
+    - Reading : "Map {} to {}."
+
+:: TableRequirement ^Binding
+    - Marks : "^ :"
+    - Example : "^Card : ^Integer"
+    - Meaning : "Restrict the types of table keys and values."
+    - Reading : "Map keys of type {} to values of type {}."
+
+:: LocalBinding ^Binding
+    - Mark : ":"
+    - Example : "missing : player.FullLife - player.Life"
+    - Meaning : "Give an expression a local name within a function block."
+    - Reading : "Bind the local name {} to {}."
+
+:: LocalBlock ^Binding
+    - Mark : ":"
+    - Example : "missing :"
+    - Meaning : "Bind the result of a nested block to a local name."
+    - Reading : "Bind the local name {} to the following result."
+
+:: Parameter ^Binding
+    - Marks : ": ^"
+    - Example : "amount : ^Integer"
+    - Meaning : "Require a function or action argument of the declared type."
+    - Reading : "With a parameter named {}, which must be of type {}."
+
+:: LiveParameter ^Live
+    - Marks : "; : ^"
+    - Example : "; player : ^Player"
+    - Meaning : "Require a live argument of the declared type."
+    - Reading : "With a parameter named {}, which must be a live instance of type {}."
+
+:: MembershipParameter ^Live
+    - Marks : "; : ^"
+    - Example : "; subject : ^Alive"
+    - Meaning : "Require live membership when the call is made."
+    - Reading : "With a parameter named {}, which must be a live individual belonging to {}."
+
+:: OrderedParameter ^Order
+    - Marks : "+ : ^"
+    - Example : "+ items : ^Integer"
+    - Meaning : "Take an ordered collection with the indicated entry type."
+    - Reading : "With a parameter named {}, which must be an ordered collection of values of type {}."
+
+:: OpenParameter ^Open
+    - Marks : ": _"
+    - Example : "x : _"
+    - Meaning : "Leave the input type open to inference."
+    - Reading : "With a parameter named {} whose type is left open."
+
+:: OpenLiveParameter ^Open
+    - Marks : "; : _"
+    - Example : "; x : _"
+    - Meaning : "Require a live input and leave its type open."
+    - Reading : "With a live parameter named {} whose type is left open."
+
+:: OpenOrderedParameter ^Open
+    - Marks : "+ : _"
+    - Example : "+ items : _"
+    - Meaning : "Require an ordered input and leave the entry type open."
+    - Reading : "With an ordered collection parameter named {} whose entry type is left open."
+
+:: OutputStatement ^Expression
+    - Example : "S.print @North.Life"
+    - Meaning : "Send a value to the host for display."
+    - Reading : "Request output with {}."
+
+# With no enclosing declaration, the syntax alone establishes the constraint.
+:: TypeConstraint ^Binding
+    - Reading : "{} must be of type {}."
+
+:: SequenceConstraint ^Binding
+    - Reading : "{} must be an ordered collection of values of type {}."
+
+:: IndividualConstraint ^Binding
+    - Reading : "{} must be a live individual belonging to {}."

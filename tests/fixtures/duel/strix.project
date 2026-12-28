@@ -1,0 +1,3 @@
+# Group the language and editor fixtures for single-field updates.
+:: DuelFixture ^Project
+    Universe : "../../../universes/strata.strix"

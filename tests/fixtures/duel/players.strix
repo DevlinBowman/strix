@@ -1,0 +1,18 @@
+# Minimal player records for compiler tests that run without card definitions.
+:: Player _
+    Name : ^String
+    Life : ^Integer
+    FullLife : ^Integer
+    Ward : ^Integer
+
+; Ada ^Player
+    Name : "Ada"
+    Life : 10
+    FullLife : 10
+    Ward : 0
+
+; Bea ^Player
+    Name : "Bea"
+    Life : 5
+    FullLife : 10
+    Ward : 0

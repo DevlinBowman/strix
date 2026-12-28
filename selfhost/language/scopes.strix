@@ -1,0 +1,32 @@
+# A call owns one flat set of slots. The compiler has resolved lexical scope,
+# so a local only needs a cycle marker and its cached result for this call.
+:: Enter -> + _
+    + work : _
+    + frames : _
+    + declaration : _
+    + arguments : _
+
+    slots : arguments + declaration.3
+    leave : work + +(+("leave" | declaration.4))
+
+    -> Schedule leave (frames + +(slots)) declaration.5
+
+:: ReadLocal -> + _
+    + work : _
+    + frames : _
+    slot : ^Integer
+    + node : _
+
+    marked : SetLocal frames slot +("active" | node.2 | +())
+    save : work + +(+("save" | slot))
+
+    -> Schedule save marked node.3.1
+
+:: SetLocal -> + _
+    + frames : _
+    slot : ^Integer
+    + value : _
+
+    updated : ReplaceRow frames.-1 slot value
+
+    -> frames.(1 .. -2) + +(updated)

@@ -1,0 +1,90 @@
+# Collect local bindings and the result for one scope. A function root also
+# returns its parameters so the declaration reader can build the call signature.
+:: ReadScope -> + _
+    + lines : ^String
+    start : ^Integer
+    root : ^Boolean
+
+    scope : +("scope" | start | root | +() | +() | +() | +())
+
+    -> ReadBatches lines (ReadRow lines scope) 2
+
+:: ReadRow -> + _
+    + lines : ^String
+    + scope : _
+
+    line : NextLine lines scope.2
+    root : scope.3
+    parameters : scope.4
+    locals : scope.5
+    result : scope.6
+
+    row : SourceRow lines.(line)
+    finished : line > #lines or S.string.find row.1 "::" == 1
+    body :
+        if : #locals == 0
+        then : result
+        else : +("block" | locals | result)
+
+    ->
+        if : finished or (not root and #result > 0)
+        then :
+            if : #result == 0
+            then : +(0 | +("Unbound" | line))
+            else :
+                if : root
+                then : +(line | +(parameters | body))
+                else : +(line | body)
+        else :
+            if : row.1 == "->"
+            then :
+                read : ReadValue lines line row.2 false
+
+                ->
+                    if : #result > 0
+                    then : +(0 | +("InvalidDeclaration" | line))
+                    else :
+                        if : read.1 == 0
+                        then : read
+                        else : +("scope" | read.1 | root | parameters | locals | read.2 | scope.7)
+            else : ReadBinding lines line scope row
+
+:: ReadBinding -> + _
+    + lines : ^String
+    line : ^Integer
+    + scope : _
+    + row : _
+
+    root : scope.3
+    parameters : scope.4
+    locals : scope.5
+    result : scope.6
+
+    parts : S.pattern.capture row.1 "^(?:(\\+)\\s+)?(\\w+)\\s*:$"
+    ordered : parts.1 == "+"
+    name : parts.2
+    tokens : row.2
+    type : Contract ordered tokens.1
+    declared : scope.7 + name
+
+    ->
+        if : #parts == 0 or not IdentifierToken name or RepeatedName declared
+        then : +(0 | +("InvalidDeclaration" | line))
+        else :
+            if : root and #tokens == 1 and type != ""
+            then :
+                input : +(name | type)
+
+                -> +("scope" | line + 1 | root | parameters + +(input) | locals | result | declared)
+            else :
+                read :
+                    if : ordered
+                    then : ReadExpression (+("+" | "(") + tokens + ")") line
+                    else : ReadValue lines line tokens true
+
+                binding : +(name | read.2)
+
+                ->
+                    if : read.1 == 0
+                    then : read
+                    else : +("scope" | read.1 | root | parameters | locals + +(binding) | result | declared)

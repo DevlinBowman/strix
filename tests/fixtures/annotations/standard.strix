@@ -1,0 +1,13 @@
+# Use a single captured encounter for the report and an ordered list for the hit totals.
+arrival : $text.'arrival.txt'
+words : S.pattern.matches (S.string.lower arrival) "[a-z']+"
+distinct : S.collection.unique words
++ hits : 3 | 2 | 1 | 2
+damage : S.math.sum hits
+
+S.write "Damage "
+S.print S.format "{} points" damage
+S.print S.format "Average hit {}" (S.math.average hits)
+S.print S.format "Distinct words {}" (S.string.join distinct ", ")
+S.print S.convert.integer "42"
+S.collection.sort (S.collection.unique hits) >> S.print _

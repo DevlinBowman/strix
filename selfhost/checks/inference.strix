@@ -1,0 +1,55 @@
+# Compare inferred inputs, results and indirect calls. Callers sort before
+# some of their dependencies so a single inference pass cannot suffice.
+:: AdjustReading -> _
+    reading : _
+
+    doubled : ScaleReading next
+    next : reading + 1
+
+    -> doubled
+
+:: ScaleReading -> _
+    reading : _
+
+    -> reading * 2
+
+:: EvenReading -> _
+    n : _
+
+    ->
+        if : n == 0
+        then : true
+        else : OddReading (n - 1)
+
+:: OddReading -> _
+    n : _
+
+    ->
+        if : n == 0
+        then : false
+        else : EvenReading (n - 1)
+
+:: LookupMinimum -> _
+    a : _
+    b : _
+
+    operation : @Strix.math.min
+
+    -> operation a b
+
+:: LargerWindow -> + ^Integer
+    + numbers : _
+    extra : ^Integer
+
+    -> numbers.(1 .. -1) + extra
+
+:: Marker -> ^Atom
+    -> ready
+
+:: KeptOpen -> _
+    item : _
+
+    -> item
+
+:: BothKinds -> + _
+    -> +(KeptOpen 1 | KeptOpen "text")

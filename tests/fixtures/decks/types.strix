@@ -1,0 +1,49 @@
+# A definition can extend a shape without asking for any live pieces.
+:: Card _
+    Owner : ^Atom
+    Name : ^String
+    Points : ^Integer
+
+:: Creature ^Card
+    Health : ^Integer
+
+:: Format _
+    MinCards : ^Integer
+    MaxCards : ^Integer
+    MaxCopies : ^Integer
+    MaxPoints : ^Integer
+
+:: DeckList _
+    Format : ^Format
+    Content :
+        ^Card : ^Integer
+
+# Each owned type opens per player. Shared types open once for the match.
+:: Zone _
+
+:: OwnedZone ^Zone
+
+:: SharedZone ^Zone
+
+:: Deck ^OwnedZone
+
+:: Hand ^OwnedZone
+
+:: Board ^SharedZone
+
+:: Grave ^OwnedZone
+
+:: Transfer _
+    From : ^Zone
+    To : ^Zone
+    Pick : ^Atom
+
+:: Player _
+    Name : ^String
+    DeckList : ^DeckList
+    Life : ^Integer
+    Attack : ^Action
+    Draw : @Draw
+    Play : @Play
+    Discard : @Discard
+    Retire : @Retire

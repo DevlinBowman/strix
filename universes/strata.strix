@@ -1,0 +1,66 @@
+# Exclusion removes matching subjects within the source selection.
+:: Exclusion _
+    - Reading : "Define {} as an Exclusion."
+    from : ^Selector
+        - Reading : "Starting with members of {}."
+    unless : ^Predicate
+        - Reading : "Exclude those for which {}."
+    keeps : @Exclusion.Keeps
+
+:: Exclusion.Keeps -> ^Boolean
+    included : ^Boolean
+    excluded : ^Boolean
+
+    -> included and not excluded
+
+# A loss exhausts a quantity at zero. It cannot raise an exhausted quantity.
+:: Loss _
+    - Reading : "Define {} as a Loss."
+    target : ^Selector
+        - Reading : "With a target that must belong to {}."
+    change : ^Mutation
+        - Reading : "Propose {}."
+    settle : @Loss.Settle
+
+:: Loss.Settle -> ^Integer
+    current : ^Integer
+    proposed : ^Integer
+
+    ->
+        if : current <= 0 or proposed >= current
+        then : current
+        else : FloorAtZero proposed
+
+:: FloorAtZero -> ^Integer
+    value : ^Integer
+
+    ->
+        if : value < 0
+        then : 0
+        else : value
+
+# A gain leaves the quantity alone if the proposal would reduce it.
+:: Gain _
+    - Reading : "Define {} as a Gain."
+    target : ^Selector
+        - Reading : "With a target that must belong to {}."
+    change : ^Mutation
+        - Reading : "Propose {}."
+    settle : @Gain.Settle
+
+:: Gain.Settle -> ^Integer
+    current : ^Integer
+    proposed : ^Integer
+
+    ->
+        if : proposed < current
+        then : current
+        else : proposed
+
+# Bind the World vocabulary for ordered membership and initial population.
+:: Zones ^CollectionPolicy
+    base : Zone
+    shared : SharedZone
+    owned : OwnedZone
+    opening : Opening
+    location : Location

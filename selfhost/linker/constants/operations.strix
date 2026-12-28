@@ -1,0 +1,70 @@
+# Reuse checked evaluation for closed scalar operands. Unknown values can
+# still expose a zero divisor or an impossible one-based start position.
+:: ConstantResult -> + _
+    + node : _
+    + values : _
+    cursor : ^Integer
+
+    kind : node.1
+    op : node.2
+    inputs : node.3
+    first : values.(inputs.1)
+
+    ->
+        if : kind == "local" or kind == "choice"
+        then : values.(inputs.(cursor))
+        else :
+            if : kind == "binary"
+            then :
+                if : cursor == 1
+                then : first
+                else : ConstantPair op first values.(inputs.2)
+            else :
+                if : kind == "unary" and first.1 != "_"
+                then :
+                    if : op == "#" and first.1 != "String"
+                    then : +("InvalidOperand" | op)
+                    else : UnaryValue op first
+                else :
+                    if : kind == "index"
+                    then : ConstantIndex values inputs
+                    else : +("_" | "_")
+
+:: ConstantPair -> + _
+    op : ^String
+    + left : _
+    + right : _
+
+    ->
+        if : right.1 == "_"
+        then : right
+        else :
+            if : left.1 == "_"
+            then :
+                if : (op == "/" or op == "%") and right.2 == 0
+                then : +("DivisionByZero" | op)
+                else : left
+            else : Binary op left right
+
+:: ConstantIndex -> + _
+    + values : _
+    + inputs : _
+
+    source : values.(inputs.1)
+    first : values.(inputs.2)
+    last : values.(inputs.3)
+    known : first.1 == "Integer" and (#inputs == 2 or last.1 == "Integer")
+
+    ->
+        if : not known
+        then : +("_" | "_")
+        else :
+            if : source.1 == "_"
+            then :
+                if : first.2 == 0 and (source.2 == "String" or source.2.1 == "+")
+                then : +("IndexOutOfBounds" | 0)
+                else : source
+            else :
+                if : #inputs == 2
+                then : SelectPosition +(source | first)
+                else : SelectPosition +(source | first | last)

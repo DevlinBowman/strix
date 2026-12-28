@@ -1,0 +1,28 @@
+# Check the three rows, three columns and two diagonals for a win.
+:: Line -> ^Boolean
+    ; player : ^Player
+    ; a : ^Square
+    ; b : ^Square
+    ; c : ^Square
+
+    -> a.Mark == player and b.Mark == player and c.Mark == player
+
+:: Wins -> ^Boolean
+    ; player : ^Player
+
+    top : Line player @A1 @B1 @C1
+    middle : Line player @A2 @B2 @C2
+    bottom : Line player @A3 @B3 @C3
+
+    left : Line player @A1 @A2 @A3
+    centre : Line player @B1 @B2 @B3
+    right : Line player @C1 @C2 @C3
+
+    down : Line player @A1 @B2 @C3
+    up : Line player @A3 @B2 @C1
+
+    rows : top or middle or bottom
+    columns : left or centre or right
+    -> rows or columns or down or up
+
+:: Winner ? ^Player and Wins _

@@ -1,0 +1,23 @@
+# Compare the entire returned row, including all nested values. Keep both
+# answers on disagreement so a change in shape is visible alongside its type.
+:: CheckResult -> + _
+    label : ^String
+    + actual : _
+    + expected : _
+
+    distinct : S.collection.unique +(actual | expected)
+
+    ->
+        if : #distinct == 1
+        then : +("pass" | label)
+        else : +("mismatch" | label | actual | expected)
+
+:: CheckFinished -> + _
+    label : ^String
+    + state : _
+    + expected : _
+
+    ->
+        if : #state.1 > 0
+        then : +("unfinished" | label | #state.1)
+        else : CheckResult label state.3 +("+" | expected)

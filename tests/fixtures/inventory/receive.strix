@@ -1,0 +1,31 @@
+# The recipient decides whether the whole delivery fits. Only the transfer
+# supplies units, after the source has settled its own adjustment.
+:: Bin _
+    Count : ^Integer
+    Capacity : ^Integer
+
+:: FitsIn -> ^Boolean
+    ; bin : ^Bin
+    units : ^Integer
+    -> units > 0 and units <= bin.Capacity - bin.Count
+
+:: Accepted -> ^Integer
+    ; bin : ^Bin
+    units : ^Integer
+    ->
+        if : FitsIn bin units
+        then : units
+        else : 0
+
+:: Receive ^Adjustment
+    subject : ^Bin
+    units : ^Integer
+    amount : Count + Accepted subject units
+
+; bin ^Bin
+    Count : 0
+    Capacity : 10
+
+; full ^Bin
+    Count : 9
+    Capacity : 10

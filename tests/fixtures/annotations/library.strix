@@ -1,0 +1,6 @@
+# The source file supplies a string. The library produces ordinary ordered values.
+arrival : $text.'arrival.txt'
+phrases : S.string.split (S.string.trim arrival) ", "
+
+phrases >> S.print _
+^Strix.print phrases ?count

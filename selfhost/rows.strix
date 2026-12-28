@@ -1,0 +1,43 @@
+# Keep name resolution identical for declarations and local bindings.
+# Rows put their name first, with zero reserved for an absent name.
+:: RepeatedName -> ^Boolean
+    + names : ^String
+
+    -> #(S.collection.unique names) < #names
+
+:: RowIndex -> ^Integer
+    + rows : _
+    name : ^String
+
+    -> FindRow rows name 1 #rows
+
+:: FindRow -> ^Integer
+    + rows : _
+    name : ^String
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : last < first
+        then : 0
+        else :
+            if : rows.(last).1 == name
+            then : last
+            else :
+                middle : (first + last) / 2
+                later : FindRow rows name middle (last - 1)
+
+                ->
+                    if : later > 0 or middle == first
+                    then : later
+                    else : FindRow rows name first (middle - 1)
+
+:: ReplaceRow -> + _
+    + rows : _
+    index : ^Integer
+    + row : _
+
+    before : S.collection.slice rows 1 (index - 1)
+    after : S.collection.slice rows (index + 1) (#rows - index)
+
+    -> before + +(row) + after

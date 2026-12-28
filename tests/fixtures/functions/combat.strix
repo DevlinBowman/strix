@@ -1,0 +1,35 @@
+# Try Damage with any combination of definitions and live pieces.
+:: Unit _
+    Power : ^Integer
+    Armor : ^Integer
+
+:: Stone_Guard ^Unit
+    Power : 5
+    Armor : 2
+
+:: River_Runner ^Unit
+    Power : 3
+    Armor : 1
+
+; guard1 ^Stone_Guard
+; runner1 ^River_Runner
+    Armor : 3
+
+:: Harden ^Action
+    target : ^Unit
+    change : Armor + 1
+
+# Max is an ordinary function supplied by numbers.strix.
+:: Damage -> _
+    attacker : _
+    defender : _
+
+    -> Max remaining 0
+
+    remaining : attacker.Power - defender.Armor
+
+:: CanHurt -> ^Boolean
+    ; attacker : ^Unit
+    ; defender : ^Unit
+
+    -> attacker != defender and Damage attacker defender > 0

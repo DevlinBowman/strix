@@ -1,0 +1,45 @@
+# Probe slot sharing, forward references and branch-local shadowing. Demanding
+# a cycle must fail only when the selected branch actually reads it.
+:: Twice -> ^Integer
+    value : ^Integer
+
+    -> value + value
+
+:: Forward -> ^Integer
+    value : ^Integer
+
+    answer : Twice original
+    original : value - 1
+    unused : 1 / 0
+
+    -> answer + answer
+
+:: Shadow -> ^Integer
+    enabled : ^Boolean
+    factor : ^Integer
+
+    outer : factor
+
+    ->
+        if : enabled
+        then :
+            factor : 3
+
+            -> outer * factor
+        else : factor * 10
+
+:: DelayedCycle -> ^Integer
+    enabled : ^Boolean
+
+    left : right
+    right : left
+
+    ->
+        if : enabled
+        then : left
+        else : 7
+
+:: Identity -> _
+    item : _
+
+    -> item

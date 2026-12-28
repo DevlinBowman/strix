@@ -1,0 +1,78 @@
+# Record the relationships shared by marks across scopes. Context selects the specific reading.
+:: Symbol _
+
+:: Declaration ^Symbol
+    - Mark : "::"
+    - Meaning : "Introduce a definition."
+    - Reading : "Define"
+    % Structure
+
+:: Binding ^Symbol
+    - Mark : ":"
+    - Meaning : "Bind a name to what the right side supplies."
+    - Reading : "Bind"
+    % Structure
+
+:: Live ^Symbol
+    - Mark : ";"
+    - Meaning : "Request, require or inspect a live individual."
+    % Structure
+
+:: Belonging ^Symbol
+    - Mark : "^"
+    - Meaning : "Identify a type, concept or declared parent."
+    - Reading : "belonging to {}"
+    % Relationship
+
+:: Address ^Symbol
+    - Mark : "@"
+    - Meaning : "Identify a particular address."
+    - Reading : "at {}"
+    % Addressing
+
+:: Traversal ^Symbol
+    - Mark : "."
+    - Meaning : "Continue along a path."
+    - Reading : "the {} of {}"
+    % Addressing
+
+:: DirectedRelationship ^Symbol
+    - Mark : "->"
+    - Meaning : "Lead from a source to a destination."
+    - Reading : "{} points to {}"
+    % Relationship
+
+:: Open ^Symbol
+    - Mark : "_"
+    - Meaning : "Leave a position open."
+    % Structure
+
+:: Question ^Symbol
+    - Mark : "?"
+    - Meaning : "Ask which subjects meet a condition or whether a fact holds."
+    % Selection
+
+:: Order ^Symbol
+    - Mark : "+"
+    - Meaning : "Keep the entries in the supplied order, including repetitions."
+    % Structure
+
+:: Separator ^Symbol
+    - Mark : "|"
+    - Meaning : "Separate alternatives or consecutive entries."
+    % Structure
+
+:: Metadata ^Symbol
+    - Mark : "-"
+    - Meaning : "Attach a note to the enclosing declaration or binding."
+    - Reading : "With metadata named {} containing {}."
+
+:: Classification ^Symbol
+    - Mark : "%"
+    - Meaning : "Classify the enclosing declaration or binding."
+    - Reading : "Classified under {}."
+
+:: External ^Symbol
+    - Mark : "$"
+    - Meaning : "Capture an external value at read time."
+    - Reading : "the value captured from {}"

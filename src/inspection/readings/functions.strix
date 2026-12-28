@@ -1,0 +1,96 @@
+# Function signatures state a result contract. Body arrows supply the result expression.
+:: FunctionDefinition ^Declaration
+    - Marks : ":: -> ^"
+    - Example : ":: Total -> ^Integer"
+    - Meaning : "Declare a function and require its result to have this type."
+    - Reading : "Define a function named {} with a return type of {}."
+
+:: InferredFunctionDefinition ^Declaration
+    - Marks : ":: -> _"
+    - Example : ":: Last -> _"
+    - Meaning : "Leave the function result type to inference. The type can also be omitted."
+    - Reading : "Define a function named {} with an inferred return type."
+
+:: OrderedFunction ^Declaration
+    - Marks : ":: -> + ^"
+    - Example : ":: Tail -> + ^Integer"
+    - Meaning : "Require an ordered result with the indicated entry type."
+    - Reading : "Define a function named {} returning an ordered collection of values of type {}."
+
+:: OpenOrderedFunction ^Declaration
+    - Marks : ":: -> + _"
+    - Example : ":: Tail -> + _"
+    - Meaning : "Require an ordered result and leave its entry type open."
+    - Reading : "Define a function named {} returning an ordered collection with an inferred entry type."
+
+:: Return ^DirectedRelationship
+    - Mark : "->"
+    - Example : "-> player.Life"
+    - Meaning : "Supply the result of the function or nested block."
+    - Reading : "Return {}."
+
+:: ReturnBlock ^DirectedRelationship
+    - Mark : "->"
+    - Example : "->"
+    - Meaning : "Begin a conditional result on the following lines."
+    - Reading : "Return the following result."
+
+:: MissingResult ^DirectedRelationship
+    - Reading : "No result expression has been supplied."
+
+:: Condition ^Binding
+    - Marks : "if :"
+    - Example : "if : #items == 0"
+    - Meaning : "Test a Boolean condition."
+    - Reading : "If {},"
+
+:: Consequent ^Binding
+    - Marks : "then :"
+    - Example : "then : 0"
+    - Meaning : "Use this expression when the condition holds."
+    - Reading : "then use {}."
+
+:: Otherwise ^Binding
+    - Marks : "else :"
+    - Example : "else : items.-1"
+    - Meaning : "Use this expression when the condition fails."
+    - Reading : "Otherwise, use {}."
+
+:: ConditionBlock ^Binding
+    - Reading : "If the following holds,"
+
+:: ConsequentBlock ^Binding
+    - Reading : "then use the following result."
+
+:: OtherwiseBlock ^Binding
+    - Reading : "Otherwise, use the following result."
+
+:: FunctionCall ^Expression
+    - Marks : "( ) ()"
+    - Example : "Max (x - y) 0"
+    - Meaning : "Group a compound argument. Pass arguments to the function in order."
+    - Reading : "the result of calling {} with {}"
+
+:: EmptyCall ^Expression
+    - Reading : "the result of calling {} without arguments"
+
+:: ActionCall ^Expression
+    - Reading : "apply {} to {}"
+
+:: Eligibility ^Question
+    - Mark : "@"
+    - Example : "@Heal South"
+    - Meaning : "Inspect eligibility without attempting the action."
+    - Reading : "Check whether {} qualifies for {}."
+
+:: ActionArguments ^Expression
+    - Reading : "apply {} to {} with {}"
+
+:: ReturnThen ^Binding
+    - Reading : "then return {}."
+
+:: ReturnElse ^Binding
+    - Reading : "Otherwise, return {}."
+
+:: Invocation ^Expression
+    - Reading : "Attempt to {}."

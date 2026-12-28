@@ -1,0 +1,56 @@
+# The suffix determines which part of a request the reader wants.
+:: IdentityResult ^Question
+    - Mark : "?id"
+    - Reading : "the identity of {}"
+    - Meaning : "Return the live ID or definition reference."
+
+:: TypeResult ^Question
+    - Mark : "?type"
+    - Reading : "the type of {}"
+    - Meaning : "Return the type as a concept reference."
+
+:: ConceptResult ^Question
+    - Mark : "?concept"
+    - Reading : "the type of {}"
+    - Meaning : "Return the same concept reference as ?type."
+
+:: ExistsResult ^Question
+    - Mark : "?exists"
+    - Reading : "whether {} resolves"
+    - Meaning : "Test whether a value exists. Zero and false are present values."
+
+:: HasResult ^Question
+    - Mark : "?has"
+    - Reading : "whether {} has a field named {}"
+    - Meaning : "Check for a field, including a declared field without a value."
+
+:: OwnerResult ^Question
+    - Mark : "?owner"
+    - Reading : "the holder of {}"
+    - Meaning : "Return the identity that holds the addressed field."
+
+:: KeyResult ^Question
+    - Mark : "?key"
+    - Reading : "the field name of {}"
+    - Meaning : "Return the final field name as an atom."
+
+:: ValueResult ^Question
+    - Mark : "?value"
+    - Reading : "the current value of {}"
+    - Meaning : "Materialize the current answer."
+
+:: CountResult ^Question
+    - Mark : "?count"
+    - Example : "^Player ?count"
+    - Reading : "the count of {}"
+    - Meaning : "Count entries, members, numbers, fact rows or Unicode code points."
+
+:: LowestResult ^Question
+    - Mark : "?lowest"
+    - Reading : "the first member of {} with the lowest {}"
+    - Meaning : "Select the first member with the smallest integer field value."
+
+:: RandomResult ^Question
+    - Mark : "?random"
+    - Reading : "one random entry from {}"
+    - Meaning : "Choose one entry from a nonempty population or sequence."

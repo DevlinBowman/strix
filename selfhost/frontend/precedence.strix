@@ -1,0 +1,26 @@
+# Higher levels bind first. A zero leaves the next token for the enclosing
+# call or group, exactly as it does in the native expression reader.
+:: Precedence -> ^Integer
+    word : ^String
+
+    product : word == "*" or word == "/" or word == "%"
+    sum : word == "+" or word == "-"
+    equality : word == "==" or word == "!="
+    order : word == "<" or word == ">" or word == "<=" or word == ">="
+
+    ->
+        if : product
+        then : 5
+        else :
+            if : sum
+            then : 4
+            else :
+                if : equality or order
+                then : 3
+                else :
+                    if : word == "and"
+                    then : 2
+                    else :
+                        if : word == "or"
+                        then : 1
+                        else : 0

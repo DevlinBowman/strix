@@ -1,0 +1,55 @@
+# Use ordinary Strix functions to inspect a supplied subject and its
+# contract. Each row retains its owner, field key and typed contents.
+:: EntriesOf -> + _
+    subject : _
+    -> ? @subject._ -> _
+
+:: ContractOf -> + _
+    subject : _
+    -> EntriesOf (subject ?type)
+
+:: Column -> + _
+    + rows : _
+    position : ^Integer
+    ->
+        if : #rows == 0
+        then : +()
+        else : (Column rows.(1 .. -2) position) + +(rows.-1.(position))
+
+# The same match works on an individual, a definition or a contract.
+:: KeysFor -> + _
+    subject : _
+    value : _
+    rows : ? @subject._ -> value
+    -> Column rows 2
+
+:: RoleSlots -> + _
+    role : _
+    kind : _
+    -> KeysFor (role ?type) kind
+
+:: ValuesAt -> + _
+    + rows : _
+    key : ^Atom
+    ->
+        if : #rows == 0
+        then : +()
+        else :
+            earlier : ValuesAt rows.(1 .. -2) key
+            row : rows.-1
+            ->
+                if : row.2 == key
+                then : earlier + +(row.3)
+                else : earlier
+
+# Choose a function from the supplied definition by its field key.
+# The referenced function still checks both arguments and its result.
+:: CallPair -> _
+    definition : _
+    key : ^Atom
+    first : _
+    second : _
+
+    values : ValuesAt (EntriesOf definition) key
+    rule : values.1
+    -> rule first second

@@ -1,0 +1,48 @@
+# Decode complete escape pairs once. Runs of ordinary text stay intact,
+# including spaces, operator spellings and multibyte characters.
+:: ReadString -> ^String
+    token : ^String
+
+    contents : token.(2 .. -2)
+    parts : S.pattern.matches contents "[^\\\\]+|\\\\."
+
+    ->
+        if : #token == 2
+        then : ""
+        else :
+            if : S.string.contains contents "\\"
+            then : DecodeParts parts 1 #parts
+            else : contents
+
+:: DecodeParts -> ^String
+    + parts : ^String
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : ""
+        else :
+            if : first == last
+            then : DecodePart parts.(first)
+            else :
+                middle : (first + last) / 2
+
+                -> DecodeParts parts first middle + DecodeParts parts (middle + 1) last
+
+:: DecodePart -> ^String
+    part : ^String
+
+    ->
+        if : part.1 != "\\"
+        then : part
+        else :
+            if : part.2 == "n"
+            then : "\n"
+            else :
+                if : part.2 == "t"
+                then : "\t"
+                else :
+                    if : part.2 == "r"
+                    then : "\r"
+                    else : part.2

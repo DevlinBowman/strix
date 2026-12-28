@@ -1,0 +1,44 @@
+# Lower each function into one slot graph. Parameters occupy the first slots
+# and the result can refer directly to an input or to any emitted instruction.
+:: CompileProgram -> + _
+    + syntax : _
+
+    -> CompileSource syntax "<input>"
+
+:: CompileSource -> + _
+    + syntax : _
+    path : ^String
+
+    ->
+        if : syntax.1 == "Syntax"
+        then : MakeProgram (CompileFunctions syntax.2 path 1 #syntax.2)
+        else : syntax
+
+:: CompileFunctions -> + _
+    + declarations : _
+    path : ^String
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : +()
+        else :
+            if : first == last
+            then : +(CompileFunction declarations.(first) path)
+            else :
+                middle : (first + last) / 2
+                left : CompileFunctions declarations path first middle
+                right : CompileFunctions declarations path (middle + 1) last
+
+                -> left + right
+
+:: CompileFunction -> + _
+    + declaration : _
+    path : ^String
+
+    parameters : declaration.2
+    scope : BindSlots parameters 0 1 #parameters
+    body : CompileNode declaration.3 scope #parameters
+
+    -> +(declaration.1 | parameters | body.2 | declaration.4 | body.1 | declaration.5 | path)

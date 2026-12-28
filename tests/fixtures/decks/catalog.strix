@@ -1,0 +1,22 @@
+# Each list keeps one count per definition, independent of the eventual draw order.
+:: Harbor ^DeckList
+    Format : @Practice
+    Content :
+        @Card.Stone_Guard : 5
+        @Card.River_Runner : 2
+
+:: Practice ^Format
+    MinCards : 5
+    MaxCards : 12
+    MaxCopies : 5
+    MaxPoints : 24
+
+:: Card.Stone_Guard ^Creature
+    Name : "Stone Guard"
+    Points : 4
+    Health : 5
+
+:: Card.River_Runner ^Creature
+    Name : "River Runner"
+    Points : 2
+    Health : 3

@@ -1,0 +1,81 @@
+# Provisional readings for the action experiment. Checking or describing
+# a request never grants permission to publish it.
+:: SpecifiedAction ^Expression
+    - Marks : "[ ] []"
+    - Example : "proposal : [Heal @South]"
+    - Meaning : "Keep a particular action and its inputs for later use."
+    - Reading : "the request {}"
+
+:: CheckAction ^Question
+    - Mark : "?"
+    - Example : "? [ChangeControl @c4 @North]"
+    - Meaning : "Check whether this complete request would succeed."
+    - Reading : "whether {} can succeed"
+
+:: CompleteActions ^Question
+    - Mark : "?"
+    - Example : "? [ChangeControl _ _]"
+    - Meaning : "Find legal requests that fill the open positions."
+    - Reading : "the legal completions of {}"
+
+:: ExecuteAction ^Expression
+    - Mark : "!"
+    - Example : "! proposal"
+    - Meaning : "Check the specified action again and publish it only on success."
+    - Reading : "Attempt {} against the current World."
+
+:: AssignedCall ^Expression
+    - Reading : "Attempt {} using {} assigned to {}."
+
+:: RetainAction ^Expression
+    - Example : "! proposal -> result"
+    - Meaning : "Retain one execution and its actual changes on success."
+    - Reading : "Attempt {} and on success retain its result as {}."
+
+:: ProjectAction ^Expression
+    - Mark : "=>"
+    - Example : "proposal => @South.Life"
+    - Meaning : "Evaluate the right side after a successful preview. Leave the live World unchanged."
+    - Reading : "{} in the state that would follow {}"
+
+:: ProposedLink ^Question
+    - Reading : "the answer to the {} relationship from {} to {}"
+
+:: ActionInputs ^Question
+    - Mark : "?inputs"
+    - Meaning : "Read the operation, assignment and supplied arguments."
+    - Reading : "the operation and inputs of {}"
+
+:: ActionReads ^Question
+    - Mark : "?reads"
+    - Meaning : "Read the fields observed by Strix expressions during a checked preview."
+    - Reading : "the fields read while checking {}"
+
+:: ActionChanges ^Question
+    - Mark : "?changes"
+    - Meaning : "Read each change with the operation, subject, field and before, proposed and settled values."
+    - Reading : "the changes of {}"
+
+:: ActionReason ^Question
+    - Mark : "?reason"
+    - Meaning : "Read the decision and its recorded evidence."
+    - Reading : "the decision and evidence for {}"
+
+:: OrderedChange ^Binding
+    - Mark : "+"
+    - Example : "+ change : [Repair target] | [Repair target]"
+    - Meaning : "Use earlier results in later steps and publish the whole change together."
+    - Reading : "Perform the following steps in order and publish them together."
+
+:: RequiredStep ^Expression
+    - Reading : "Require {} to succeed."
+
+:: OptionalStep ^Expression
+    - Mark : "S.attempt"
+    - Meaning : "Skip a child on an ordinary refusal. Errors and invariant failures still stop the change."
+    - Reading : "Try {} and continue on refusal."
+
+:: FirstStep ^Expression
+    - Mark : "S.first"
+    - Meaning : "Try the alternatives in order. Require one to succeed."
+    - Reading : "Require the first legal request from {}."

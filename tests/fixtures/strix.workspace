@@ -1,0 +1,13 @@
+# Resolve standalone language fixtures with the same inputs as their tests.
+:: Pulse ^Project
+    Universe : "inventory/universe.strix"
+    Source : "pulse.strix"
+
+:: Functions ^Project
+    Source : "functions/combat.strix"
+    Source : "functions/numbers.strix"
+
+:: Discovery ^Project
+    Source : "discovery/sentry.strix"
+    Source : "discovery/target.strix"
+    Source : "discovery/operative.strix"

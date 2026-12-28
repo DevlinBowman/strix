@@ -1,0 +1,30 @@
+# Select by inclusion or exclusion. Both start from another selection.
+:: Collection _
+    is : ^Selector
+    where : ^Predicate
+
+:: Exclusion _
+    from : ^Selector
+    unless : ^Predicate
+    keeps : @Excludes
+
+:: Excludes -> ^Boolean
+    parent : ^Boolean
+    condition : ^Boolean
+
+    -> parent and not condition
+
+# An adjustment can exhaust stock but cannot leave a negative count.
+:: Adjustment _
+    subject : ^Selector
+    amount : ^Mutation
+    next : @Nonnegative
+
+:: Nonnegative -> ^Integer
+    current : ^Integer
+    proposed : ^Integer
+
+    ->
+        if : proposed < 0
+        then : 0
+        else : proposed

@@ -1,0 +1,70 @@
+# Inference already resolved all calls except bare names with no declaration.
+# Only an Atom requirement can turn such a name into data.
+:: DiscoverFunction -> + _
+    + body : _
+
+    words :
+        if : #body == 8
+        then : +(body.3)
+        else : ResolveWords body +(body.3) 1 #body.9
+
+    resolved :
+        if : #body == 8
+        then : body
+        else : +(body.1 | body.2 | words.1) + body.(4 .. 8)
+
+    issue : CheckConstants resolved
+
+    ->
+        if : #issue > 0
+        then : issue
+        else :
+            if : #words > 1
+            then : LinkFailure body words.2 words.3
+            else : +("Inferred" | resolved | #body > 8)
+
+:: ResolveWords -> + _
+    + body : _
+    + state : _
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : #state > 1
+        then : state
+        else :
+            if : first == last
+            then : ResolveWord body state.1 body.9.(first)
+            else :
+                middle : (first + last) / 2
+                left : ResolveWords body state first middle
+
+                -> ResolveWords body left (middle + 1) last
+
+:: ResolveWord -> + _
+    + body : _
+    + code : _
+    slot : ^Integer
+
+    position : slot - #body.2
+    node : code.(position)
+    name : node.2
+
+    ->
+        if : body.8.(slot) == "Atom" and #node.3 == 0
+        then : +(ReplaceRow code position +("Atom" | name))
+        else :
+            if : Primitive name
+            then : +(code | "InvalidOperand" | name + " is not a function")
+            else : +(code | "Undefined" | name)
+
+:: CheckReference -> + _
+    + state : _
+    name : ^String
+
+    found : LibraryReference name
+
+    ->
+        if : found.1 == "Reference"
+        then : state
+        else : state + +("Undefined" | name)

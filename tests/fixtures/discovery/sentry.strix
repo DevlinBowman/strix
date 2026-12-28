@@ -1,0 +1,22 @@
+# The action is known before its target has a definition.
+:: Piece _
+    Ability : ^Action
+    Charge : ^Integer
+
+:: Sentry ^Piece
+    Ability : @Suppress
+    Charge : 2
+
+:: Suppress ^Action
+    target : ^Operative
+    change : Morale - 3
+
+:: Mobilize ^Action
+    target : ^Operative
+    change : Movement + 2
+
+:: Recharge ^Action
+    target : ^Piece
+    change : Charge + 1
+
+; tower ^Sentry

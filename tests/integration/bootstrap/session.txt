@@ -1,0 +1,9 @@
+:load src/language/universe/policies.strix
+:load tests/integration/bootstrap/fields.strix
+:load tests/integration/bootstrap/roles.strix
+S.print (SelectorSlots @Adjustment)
+S.print (SubjectsOf @Take)
+S.print (ContractOf @Adjustment.next)
+S.print (Strata.PolicyRole true @Adjustment.next)
+S.print (SettleProposal @Take 2 (-3))
+S.print @pen.Count

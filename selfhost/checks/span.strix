@@ -1,0 +1,5 @@
+# Exercise a typed collection and a library call through both interpreter levels.
+:: Span -> ^Integer
+    + readings : ^Integer
+
+    -> S.math.abs (readings.-1 - readings.1)

@@ -1,0 +1,44 @@
+# Validate the magnitude before conversion so a bad literal stays a source
+# error. The most negative integer has no corresponding positive value.
+:: DecimalToken -> ^Boolean
+    word : ^String
+
+    # ReadExpression groups every run of digits into a single token.
+    -> #word > 0 and S.string.contains "0123456789" word.1
+
+:: ReadInteger -> + _
+    digits : ^String
+    negative : ^Boolean
+    next : ^Integer
+
+    width : #(S.convert.string MaximumInteger)
+    text :
+        if : negative
+        then : "-" + digits
+        else : digits
+
+    ->
+        if : #digits < width or FitsInteger digits negative width
+        then : +(next | +("Integer" | S.convert.integer text))
+        else : +(0 | +())
+
+:: FitsInteger -> ^Boolean
+    digits : ^String
+    negative : ^Boolean
+    width : ^Integer
+
+    significant : S.pattern.substitute digits "^0+" ""
+    bound :
+        if : negative
+        then : MinimumInteger
+        else : MaximumInteger
+
+    ->
+        if : #significant != width
+        then : #significant < width
+        else :
+            prefix : S.convert.integer significant.(1 .. -2)
+            last : S.convert.integer significant.-1
+            limit : S.math.abs (bound / 10)
+
+            -> prefix < limit or prefix == limit and last <= S.math.abs (bound % 10)

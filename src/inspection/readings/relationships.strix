@@ -1,0 +1,129 @@
+# Keep the open positions and direction of relationship questions visible.
+:: Population ^Question
+    - Mark : "?"
+    - Example : "?"
+    - Meaning : "Select all live individuals."
+    - Reading : "all live individuals"
+
+:: Selection ^Question
+    - Mark : "?"
+    - Example : "? ^Alive and _.Life < 10"
+    - Meaning : "Select individuals satisfying a condition."
+    - Reading : "the individuals for which {}"
+
+:: Members ^Question
+    - Marks : "? ^"
+    - Example : "? ^Alive"
+    - Meaning : "List current members. A bare selector also selects its members."
+    - Reading : "the individuals belonging to {}"
+
+:: Targets ^Question
+    - Mark : "?"
+    - Example : "? Heal"
+    - Meaning : "Select the eligible targets of an action."
+    - Reading : "the eligible targets of {}"
+
+:: Select ^Question
+    - Reading : "Select {}."
+
+:: TestRelationship ^Question
+    - Marks : "? -> @"
+    - Example : "? @card.Owner -> @North"
+    - Meaning : "Test a fully specified fact."
+    - Reading : "Does {} point to {}?"
+
+:: FindDestination ^Question
+    - Marks : "? -> _"
+    - Example : "? @card.Owner -> _"
+    - Meaning : "Leave the destination open."
+    - Reading : "Which individuals does {} point to?"
+
+:: FindSource ^Question
+    - Marks : "? -> _"
+    - Example : "? _.Owner -> @North"
+    - Meaning : "Leave the source open."
+    - Reading : "Which individuals point through {} to {}?"
+
+:: FindPairs ^Question
+    - Marks : "? -> _"
+    - Example : "? _.Owner -> _"
+    - Meaning : "Find all pairs for a named relationship."
+    - Reading : "Which sources and destinations are connected by {}?"
+
+:: FindRelation ^Question
+    - Marks : "? -> _"
+    - Example : "? @card._ -> @North"
+    - Meaning : "Find the relationship names connecting two identities."
+    - Reading : "Which relationships point from {} to {}?"
+
+:: FindLinks ^Question
+    - Marks : "? -> _"
+    - Example : "? @card._ -> _"
+    - Meaning : "Find every outgoing relationship and destination."
+    - Reading : "Which relationships and destinations follow from {}?"
+
+:: FindIncoming ^Question
+    - Marks : "? -> _"
+    - Example : "? _._ -> @North"
+    - Meaning : "Find every incoming source and relationship."
+    - Reading : "Which sources and relationships point to {}?"
+
+:: FindAllLinks ^Question
+    - Marks : "? -> _"
+    - Example : "? _._ -> _"
+    - Meaning : "Leave all three positions open to retrieve fact rows."
+    - Reading : "Which sources, relationships and destinations are connected?"
+
+:: Symmetric ^DirectedRelationship
+    - Example : "@North.Neighbor <-> @South"
+    - Meaning : "Establish the named relationship in both directions."
+    - Mark : "<->"
+    - Reading : "{} and {} are linked in both directions"
+
+:: TagQuestion ^Question
+    - Reading : "Find matches for the classification query {}."
+
+:: Reverse ^DirectedRelationship
+    - Mark : "<-"
+    - Example : "@North <- @card.Owner"
+    - Meaning : "Write the destination first to state the same directed fact."
+    - Reading : "{} is the destination of {}"
+
+:: SymmetricQuestion ^Question
+    - Marks : "? <->"
+    - Example : "? @North.Neighbor <-> @South"
+    - Meaning : "Require the reverse fact under the same relationship."
+    - Reading : "{} Require the reverse link under the same relationship."
+
+:: DestinationType ^Question
+    - Marks : "? ^ -> _"
+    - Example : "? ^Card.Owner -> _"
+    - Meaning : "Read the required destination type."
+    - Reading : "Which destination type does {} require?"
+
+:: AskCondition ^Question
+    - Mark : "?"
+    - Example : "? @South.Life < 10"
+    - Meaning : "Evaluate a condition with no candidate as a single Boolean."
+    - Reading : "Test whether {}."
+
+:: TagMembers ^Question
+    - Marks : "? % ^"
+    - Example : "? ^Player and %Ranked"
+    - Meaning : "Test individual and inherited classifications on live subjects."
+    - Reading : "Select live individuals for which {}, including tags on their declared ancestors."
+
+:: TagAddresses ^Question
+    - Marks : "? %"
+    - Example : "? %Balance"
+    - Meaning : "Find addresses carrying a tag directly."
+    - Reading : "Find directly tagged addresses for which {}."
+
+:: TestTag ^Question
+    - Reading : "the subject has the tag {}"
+
+:: TestDirectTag ^Question
+    - Reading : "the address has the tag {}"
+
+:: Answers ^Question
+    - Reading : "the answers to “{}”"

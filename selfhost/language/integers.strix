@@ -1,0 +1,87 @@
+# Check the result range using operations that stay representable themselves.
+# A guest arithmetic error should return a diagnostic row to its caller.
+:: Calculate -> + _
+    op : ^String
+    left : ^Integer
+    right : ^Integer
+
+    ->
+        if : op == "+"
+        then : Add left right
+        else :
+            if : op == "-"
+            then : Subtract left right
+            else :
+                if : op == "*"
+                then : Multiply left right
+                else :
+                    if : op == "/" or op == "%"
+                    then : Divide op left right
+                    else : +("Boolean" | Compare op left right)
+
+:: Add -> + _
+    left : ^Integer
+    right : ^Integer
+
+    high : right > 0 and left > MaximumInteger - right
+    low : right < 0 and left < MinimumInteger - right
+
+    ->
+        if : high or low
+        then : +("IntegerOverflow" | "+")
+        else : +("Integer" | left + right)
+
+:: Subtract -> + _
+    left : ^Integer
+    right : ^Integer
+
+    high : right < 0 and left > MaximumInteger + right
+    low : right > 0 and left < MinimumInteger + right
+
+    ->
+        if : high or low
+        then : +("IntegerOverflow" | "-")
+        else : +("Integer" | left - right)
+
+:: Multiply -> + _
+    left : ^Integer
+    right : ^Integer
+
+    overflow :
+        if : left == -1
+        then : right == MinimumInteger
+        else :
+            if : left > 0
+            then : right > MaximumInteger / left or right < MinimumInteger / left
+            else : right < MaximumInteger / left or right > MinimumInteger / left
+
+    ->
+        if : left != 0 and overflow
+        then : +("IntegerOverflow" | "*")
+        else : +("Integer" | left * right)
+
+:: Divide -> + _
+    op : ^String
+    left : ^Integer
+    right : ^Integer
+
+    ->
+        if : right == 0
+        then : +("DivisionByZero" | op)
+        else :
+            if : op == "%"
+            then : +("Integer" | left % right)
+            else :
+                if : left == MinimumInteger and right == -1
+                then : +("IntegerOverflow" | op)
+                else : +("Integer" | left / right)
+
+:: Compare -> ^Boolean
+    op : ^String
+    left : ^Integer
+    right : ^Integer
+
+    less : op == "<" and left < right or op == "<=" and left <= right
+    greater : op == ">" and left > right or op == ">=" and left >= right
+
+    -> less or greater

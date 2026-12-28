@@ -1,0 +1,20 @@
+# Each square has a fixed address and points to the mark it currently shows.
+:: Mark _
+:: Player ^Mark
+
+; X ^Player
+; O ^Player
+; blank ^Mark
+
+:: Square _
+    Column : ^Integer
+    Row : ^Integer
+    ; Mark : ^Mark
+        - Meaning : "What this square currently shows."
+
+; {Column:A}{Row} ^Square
+    Column : 1 .. 3
+    Row : 1 .. 3
+    Mark : blank
+
+:: Empty ? ^Square and _.Mark == @blank

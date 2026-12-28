@@ -1,0 +1,10 @@
+// Embed the ordinary Strix rule used while linking Universes so that
+// running the interpreter does not depend on the source tree.
+#pragma once
+
+namespace strix::strata::source {
+
+inline constexpr char policyPath[] = R"strix(@STRATA_POLICY_FILE@)strix";
+inline constexpr char policies[] = R"strix(@STRATA_POLICY_SOURCE@)strix";
+
+} // namespace strix::strata::source

@@ -1,0 +1,69 @@
+# Use ready operands immediately and suspend only for an unevaluated slot.
+# The same continuation handles results from nested calls and local initializers.
+:: BeginOperation -> + _
+    + work : _
+    + frames : _
+    + node : _
+
+    slot : node.3.1
+    operand : frames.-1.(slot)
+
+    ->
+        if : #operand == 2
+        then : WithOperand work frames node operand
+        else : Schedule (work + +(+("operand" | node))) frames slot
+
+:: WithOperand -> + _
+    + work : _
+    + frames : _
+    + node : _
+    + value : _
+
+    ->
+        if : node.1 == "binary"
+        then : AfterLeft work frames node.2 node.3.2 value
+        else :
+            if : node.1 == "choice"
+            then : SelectBranch work frames node.3 value
+            else :
+                if : node.1 == "relation"
+                then : Yield work frames (LibraryFields value)
+                else : Yield work frames (Unary node.2 value)
+
+:: SelectBranch -> + _
+    + work : _
+    + frames : _
+    + inputs : _
+    + value : _
+
+    selected :
+        if : value.2
+        then : inputs.2
+        else : inputs.3
+
+    ->
+        if : value.1 == "Boolean"
+        then : Schedule work frames selected
+        else : Finish +("IncompatibleType" | "if")
+
+:: AfterLeft -> + _
+    + work : _
+    + frames : _
+    op : ^String
+    slot : ^Integer
+    + left : _
+
+    logical : op == "and" or op == "or"
+    complete : op == "and" and not left.2 or op == "or" and left.2
+    right : frames.-1.(slot)
+
+    ->
+        if : logical and left.1 != "Boolean"
+        then : Finish +("IncompatibleType" | op)
+        else :
+            if : logical and complete
+            then : +(work | frames | left)
+            else :
+                if : #right == 2
+                then : Yield work frames (Binary op left right)
+                else : Schedule (work + +(+("right" | op | left))) frames slot

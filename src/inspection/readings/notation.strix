@@ -1,0 +1,190 @@
+# Document lexical and display contexts even where the reader discards the original spelling.
+:: HashComment ^Symbol
+    - Mark : "#"
+    - Meaning : "At the start of a source line, ignore the rest of the line."
+
+:: SlashComment ^Symbol
+    - Mark : "//"
+    - Meaning : "Ignore a whole source line beginning with this pair of slashes."
+
+:: ChangedField ^Symbol
+    - Mark : "*"
+    - Example : "* Life : 5"
+    - Meaning : "Mark a live value that differs from its realized opening value. Loading it establishes a new starting value."
+
+:: PromptCommand ^Symbol
+    - Mark : ":"
+    - Example : ":state"
+    - Meaning : "Introduce a prompt command."
+
+:: LiteralText ^Symbol
+    - Marks : "\" \"…\""
+    - Meaning : "Enclose literal text. Operators inside the quotes are data."
+
+:: InlineQuote ^Symbol
+    - Mark : "'"
+    - Meaning : "Quote an annotation value, ordered item or external key, preserving spaces and pipes."
+
+:: Escape ^Symbol
+    - Mark : "\\"
+    - Meaning : "Escape a quote, backslash or control character inside a string."
+
+:: IdentifierPart ^Symbol
+    - Mark : "_"
+    - Example : "North_1"
+    - Meaning : "Inside an identifier, the underscore is part of the name."
+
+:: QualifiedName ^Symbol
+    - Mark : "."
+    - Example : "Card.Guard"
+    - Meaning : "Separate name segments. The longest known identity starts the path."
+
+:: ParentField ^Belonging
+    - Marks : "^ . ^."
+    - Example : "^.Life"
+    - Meaning : "Read a field on the current subject's declared parent."
+
+:: LibraryRoot ^Symbol
+    - Marks : "S ^Strix ^ ."
+    - Example : "S.math.sum"
+    - Meaning : "Select a standard library operation. S is the short spelling of ^Strix."
+
+:: QuotedKey ^External
+    - Marks : "$ ."
+    - Example : "$text.'arrival.txt'"
+    - Meaning : "Separate the provider from its key. Source paths are relative to the file, prompt paths to the working directory."
+
+:: PositionPattern ^Symbol
+    - Marks : "{ } {}"
+    - Example : "; {X}{Y} ^Cell"
+    - Meaning : "Substitute successive integer field values into the instance ID."
+
+:: LetterPattern ^Symbol
+    - Marks : "{ } {} :A :"
+    - Example : "; {X:A}{Y} ^Cell"
+    - Meaning : "Render a coordinate as a letter, starting at A for 1."
+
+:: FormatSlot ^Symbol
+    - Marks : "{ } {}"
+    - Meaning : "In S.format, substitute the next supplied value into an empty pair of braces."
+
+:: FormatEscape ^Symbol
+    - Marks : "{{ }} { }"
+    - Meaning : "In S.format, double a brace to print it literally."
+
+:: AliasBinding ^Binding
+    - Mark : ":"
+    - Example : "hp : South.Life"
+    - Meaning : "Bind a World name to a path that can be followed again."
+    - Reading : "Bind {} to {}."
+
+:: CaptureBinding ^Binding
+    - Marks : "@ :"
+    - Example : "before : @hp"
+    - Meaning : "Capture the current answer instead of retaining a live path."
+    - Reading : "Bind {} to the current value of {}."
+
+:: ReadDefinition ^Address
+    - Mark : "@"
+    - Example : "@Heal"
+    - Meaning : "Inspect a declaration at the prompt."
+
+:: ReadBinding ^Address
+    - Marks : "@ ."
+    - Example : "@Heal.target"
+    - Meaning : "Read an authored binding on a definition."
+
+:: ReadInstance ^Address
+    - Marks : "@ ."
+    - Example : "@South.Life"
+    - Meaning : "Follow a live address to its current value."
+
+:: ReadMetadata ^Address
+    - Marks : "@ - . .-"
+    - Example : "@Player.Life.-Reason"
+    - Meaning : "Read the note attached to this address."
+
+:: ReadTag ^Address
+    - Marks : "@ % . .%"
+    - Example : "@Scout.%Review"
+    - Meaning : "Read the tag value, or true for a bare tag."
+
+:: NoteValue ^Binding
+    - Marks : "- :"
+    - Example : "- Reason : 'Balance'"
+    - Meaning : "Attach a named value to the declaration or, when indented beneath one, a binding."
+
+:: AnnotationList ^Separator
+    - Marks : "| - %"
+    - Example : "% Ranked | Review"
+    - Meaning : "Give consecutive tags or notes the same owner and mark."
+
+:: OrderedConstructor ^Order
+    - Marks : "+ +( ( ) () |"
+    - Example : "+(a | b)"
+    - Meaning : "Build one ordered entry per expression. A collection supplied here remains nested."
+
+:: LeadingSign ^Symbol
+    - Mark : "-"
+    - Example : "-3"
+    - Meaning : "Write a negative integer literal."
+
+:: RangeBound ^Address
+    - Marks : "@ .."
+    - Example : "1 .. @Board.Width"
+    - Meaning : "Read an addressed integer as a range endpoint."
+
+:: PopulationCount ^Expression
+    - Marks : "# ^"
+    - Example : "#^Player"
+    - Meaning : "Count members of the selection."
+
+:: RequestCount ^Expression
+    - Marks : "# ( ) ()"
+    - Example : "#(1 .. 6)"
+    - Meaning : "Count the entries in a grouped request."
+
+:: ReturnValue ^DirectedRelationship
+    - Mark : "->"
+    - Example : "-> 5"
+    - Meaning : "In a prompt answer, show the result of the call or question."
+
+:: RequiredLink ^DirectedRelationship
+    - Marks : "^ . ->"
+    - Example : "^Card.Owner -> ^Player"
+    - Meaning : "Constrain every matching source to have live destinations of the required type."
+
+:: DirectedFact ^DirectedRelationship
+    - Marks : "@ . ->"
+    - Example : "@card.Owner -> @North"
+    - Meaning : "Supply a directed fact about one identified source."
+
+:: ReverseQuestion ^Question
+    - Marks : "? <-"
+    - Example : "? @North <- _.Owner"
+    - Meaning : "Ask about a relationship written with its destination first."
+
+:: QuestionSuffix ^Question
+    - Mark : "?"
+    - Example : "team ?count"
+    - Meaning : "Attach a result suffix to a request. Describe the suffix itself for its specific meaning."
+
+:: DetailedSelection ^Question
+    - Mark : "?"
+    - Example : "? Alive"
+    - Meaning : "At the prompt, show the live records of the selected individuals."
+
+:: LiveSelection ^Belonging
+    - Mark : "^"
+    - Example : "^Alive"
+    - Meaning : "Select individuals currently satisfying a type or rule."
+
+:: SourceLink ^Binding
+    - Marks : ": . ^"
+    - Example : "^Card.HP : ^Integer"
+    - Meaning : "Attach a field requirement to a type from outside its declaration."
+
+:: ResultPlaceholder ^Open
+    - Mark : "_"
+    - Example : "S.print _"
+    - Meaning : "At the end of a pipeline, print the current entry."

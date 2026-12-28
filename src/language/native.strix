@@ -1,0 +1,32 @@
+# A filter keeps each matching subject's identity.
+:: Filter _
+    - Reading : "Define {} as a Filter."
+    is : ^Selector
+        - Reading : "With a source restricted to members of {}."
+    where : ^Predicate
+        - Reading : "Where {}."
+
+# An action requires its target to qualify before proposing a change.
+:: Action _
+    - Reading : "Define {} as an Action."
+    target : ^Selector
+        - Reading : "With a target that must belong to {}."
+    change : ^Mutation
+        - Reading : "Propose {}."
+
+# Every selected subject must satisfy the predicate before a state can be published.
+:: Invariant _
+    - Reading : "Define {} as an Invariant."
+    is : ^Selector
+        - Reading : "For every member of {}."
+    where : ^Predicate
+        - Reading : "Require that {}."
+
+# A Universe can bind this vocabulary to World types and fields. The shape
+# alone never creates a collection or supplies a relationship.
+:: CollectionPolicy _
+    base : ^Atom
+    shared : ^Atom
+    owned : ^Atom
+    opening : ^Atom
+    location : ^Atom

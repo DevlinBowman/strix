@@ -1,0 +1,115 @@
+# Start with the types guaranteed by the reader. A pass carries the slot
+# types and unresolved names, or the first unsatisfied constraint.
+:: InitialTypes -> + _
+    + body : _
+    first : ^Integer
+    last : ^Integer
+
+    inputs : #body.2
+
+    ->
+        if : first == last
+        then :
+            if : first <= inputs
+            then : +(body.2.(first).2)
+            else : +(InstructionType body.3.(first - inputs))
+        else :
+            middle : (first + last) / 2
+            left : InitialTypes body first middle
+            right : InitialTypes body (middle + 1) last
+
+            -> left + right
+
+:: InstructionType -> ^String
+    + node : _
+
+    kind : node.1
+
+    ->
+        if : #node == 2
+        then : kind
+        else :
+            if : kind == "ordered"
+            then : "+"
+            else :
+                if : kind == "unary" and node.2 == "#"
+                then : "Integer"
+                else :
+                    if : kind == "reference"
+                    then : node.2
+                    else : "_"
+
+# Changing an earlier operand can affect an instruction already visited.
+# A result first learned at its own instruction flows straight to later users.
+:: RequireSlot -> + _
+    + state : _
+    slot : ^Integer
+    expected : ^String
+
+    -> SetSlotType state slot expected true
+
+:: InferResult -> + _
+    + state : _
+    slot : ^Integer
+    expected : ^String
+
+    -> SetSlotType state slot expected state.3
+
+:: SetSlotType -> + _
+    + state : _
+    slot : ^Integer
+    expected : ^String
+    revisit : ^Boolean
+
+    types : state.1
+    actual : types.(slot)
+
+    ->
+        if : #state > 3 or expected == "_" or actual == expected
+        then : state
+        else :
+            if : expected == "+" and actual.1 == "+"
+            then : state
+            else :
+                if : actual == "_" or (actual == "+" and expected.1 == "+")
+                then :
+                    before : S.collection.slice types 1 (slot - 1)
+                    after : S.collection.slice types (slot + 1) (#types - slot)
+
+                    -> +(before + expected + after | state.2 | revisit)
+                else :
+                    site : "slot " + S.convert.string slot
+                    reason : site + " expected " + expected + ", got " + actual
+
+                    -> state + +("IncompatibleType" | reason)
+
+:: UnifySlots -> + _
+    + state : _
+    destination : ^Integer
+    source : ^Integer
+
+    expected : state.1.(destination)
+
+    ->
+        if : expected == "_"
+        then : RequireSlot state destination state.1.(source)
+        else : RequireSlot state source expected
+
+:: RequireItems -> + _
+    + state : _
+    + slots : _
+    expected : ^String
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : #state > 3 or first > last
+        then : state
+        else :
+            if : first == last
+            then : RequireSlot state slots.(first) expected
+            else :
+                middle : (first + last) / 2
+                left : RequireItems state slots expected first middle
+
+                -> RequireItems left slots expected (middle + 1) last

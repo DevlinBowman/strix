@@ -1,0 +1,17 @@
+# Keep each group together or join its entries into a single sequence.
++ a : 1 | 2
++ b : 3 | 4
++ groups : a | b
+
+:: Pair -> + _
+    + left : _
+    + right : _
+
+    -> +(left | right)
+
+S.print a + b
+S.print a + +(b)
+S.print Pair a b
+S.print groups.2.-1
+S.print #groups
+S.print "Beyond" + " the dunes"

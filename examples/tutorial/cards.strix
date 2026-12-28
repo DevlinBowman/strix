@@ -1,0 +1,44 @@
+# Give five copies of one card independent HP.
+:: Card _
+    ; Owner : ^Player
+        - Meaning : "The player who started with this card."
+    ; Controller : ^Player
+    HP : ^Integer
+        - Meaning : "The health of this copy."
+
+:: Guard ^Card
+    HP : 4
+
+; c1 ^Guard
+
+; c2 ^Guard
+    HP : 2
+
+; c3 ^Guard
+
+; c4 ^Guard
+    HP : 2
+
+; c5 ^Guard
+    HP : 3
+
+:: Damaged ? ^Guard and _.HP < ^.HP
+
+:: Damage ^Action
+    target : ^Card
+    amount : ^Integer
+    change : HP - amount
+
+:: MissingHP -> ^Integer
+    ; card : ^Damaged
+    -> @card.^.HP - card.HP
+
+:: Repair ^Action
+    target : ^Damaged
+    change : HP + 1
+
+:: RepairPair ^Action
+    target : ^Damaged
+    + change :
+        [Repair target]
+        [Repair target]

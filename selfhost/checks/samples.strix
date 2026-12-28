@@ -1,0 +1,22 @@
+# Generate matching input values, literal spellings and declarations at the
+# requested size. Keep scale checks separate from the interpreter's own reader.
+:: Samples -> + _
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : +(+() | +() | +() | +())
+        else :
+            if : first == last
+            then :
+                declaration : S.format ":: Sample{} -> ^Integer\n-> {}" +(first | first)
+                parameter : S.format "v{} : ^Integer" first
+
+                -> +(+(first) | +(S.convert.string first) | +(declaration) | +(parameter))
+            else :
+                middle : (first + last) / 2
+                left : Samples first middle
+                right : Samples (middle + 1) last
+
+                -> +(left.1 + right.1 | left.2 + right.2 | left.3 + right.3 | left.4 + right.4)

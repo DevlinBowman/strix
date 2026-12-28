@@ -1,0 +1,74 @@
+# Arguments are evaluated left to right in the caller. Each function starts
+# with a new lexical root, independent of the bindings in earlier calls.
+:: BeginCall -> + _
+    + functions : _
+    + work : _
+    + frames : _
+    name : ^String
+    + arguments : _
+
+    -> ApplyFunction (FindFunction functions name) work frames arguments false
+
+# External arguments arrive as plain values. A nested call already has the
+# typed operands from the caller and can check the same contracts directly.
+:: ApplyFunction -> + _
+    + found : _
+    + work : _
+    + frames : _
+    + arguments : _
+    typed : ^Boolean
+
+    declaration : found.2
+    parameters : declaration.2
+    inputs : BindInputs parameters arguments typed 1 #parameters
+
+    ->
+        if : found.1 != "Function" and found.1 != "Library"
+        then : Finish found
+        else :
+            if : #arguments != #parameters
+            then : Finish +("InvalidArity" | declaration.1)
+            else :
+                if : inputs.1 != "Bindings"
+                then : Finish inputs
+                else :
+                    if : found.1 == "Library"
+                    then : Yield work frames (LibraryResult declaration.3 inputs.2)
+                    else : Enter work frames declaration inputs.2
+
+# Bind in a balanced tree but fail on the first bad argument from the left.
+:: BindInputs -> + _
+    + parameters : _
+    + arguments : _
+    typed : ^Boolean
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : +("Bindings" | +())
+        else :
+            if : first == last
+            then :
+                parameter : parameters.(first)
+                argument :
+                    if : typed
+                    then : arguments.(first)
+                    else : ValueOf arguments.(first)
+
+                ->
+                    if : Accepts parameter.2 argument
+                    then : +("Bindings" | +(argument))
+                    else : +("IncompatibleType" | parameter.1)
+            else :
+                middle : (first + last) / 2
+                left : BindInputs parameters arguments typed first middle
+                right : BindInputs parameters arguments typed (middle + 1) last
+
+                ->
+                    if : left.1 != "Bindings"
+                    then : left
+                    else :
+                        if : right.1 != "Bindings"
+                        then : right
+                        else : +("Bindings" | left.2 + right.2)

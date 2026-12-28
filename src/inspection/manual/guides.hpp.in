@@ -1,0 +1,10 @@
+// Keep the authored Markdown available to Inspection without a project or filesystem lookup.
+#pragma once
+
+namespace strix::inspection::manual {
+
+inline constexpr auto guide = R"strixDoc(@STRIX_GUIDE_manual@)strixDoc";
+inline constexpr auto syntax = R"strixDoc(@STRIX_GUIDE_syntax@)strixDoc";
+inline constexpr auto library = R"strixDoc(@STRIX_GUIDE_library@)strixDoc";
+
+} // namespace strix::inspection::manual

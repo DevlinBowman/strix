@@ -1,0 +1,94 @@
+# A local callee must resolve before its arguments, just like a named read.
+:: BeginInputs -> + _
+    + program : _
+    + work : _
+    + frames : _
+    + node : _
+
+    ->
+        if : node.1 == "call" and node.4 > 0
+        then : Schedule (work + +(+("callee" | node))) frames node.4
+        else : Supply program work frames node +()
+
+:: ApplyReference -> + _
+    + program : _
+    + work : _
+    + frames : _
+    + task : _
+    + value : _
+
+    original : task.2
+    name : S.convert.string value.2
+    fields : LibraryFields value
+    callable : value.1 == "Reference" and LibraryName name and #fields.2 == 0
+
+    ->
+        if : callable
+        then : Supply program work frames +("call" | name | original.3 | 0) +()
+        else : Finish +("InvalidOperand" | original.2)
+
+:: Supply -> + _
+    + program : _
+    + work : _
+    + frames : _
+    + node : _
+    + values : _
+
+    inputs : node.3
+    valuesReady :
+        if : #values == #inputs
+        then : values
+        else :
+            ready : ReadyInputs frames.-1 inputs node.1 (#values + 1) #inputs
+
+            -> values + ready
+
+    ->
+        if : #valuesReady < #inputs
+        then :
+            more : work + +(+("argument" | node | valuesReady))
+
+            -> Schedule more frames inputs.(#valuesReady + 1)
+        else :
+            if : node.1 == "call"
+            then : ApplyFunction (FindFunction program.2 node.2) work frames valuesReady true
+            else :
+                if : node.1 == "ordered"
+                then : +(work | frames | +("+" | valuesReady))
+                else : Yield work frames (SelectPosition valuesReady)
+
+# Gather a prefix of ready arguments without scheduling a task for each one.
+# Stop at the first instruction so errors still arrive in left-to-right order.
+:: ReadyInputs -> + _
+    + slots : _
+    + inputs : ^Integer
+    kind : ^String
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first == last
+        then :
+            value : slots.(inputs.(first))
+
+            ->
+                if : #value == 2
+                then : InputItem kind value
+                else : +()
+        else :
+            middle : (first + last) / 2
+            left : ReadyInputs slots inputs kind first middle
+
+            ->
+                if : #left < middle - first + 1
+                then : left
+                else : left + ReadyInputs slots inputs kind (middle + 1) last
+
+:: InputItem -> + _
+    kind : ^String
+    + value : _
+
+    ->
+        if : kind == "ordered"
+        then : +(value.2)
+        else : +(value)

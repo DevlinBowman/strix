@@ -1,0 +1,148 @@
+# Describe order, counts and positions without reading the sequence.
+:: EntryCount ^Expression
+    - Example : "#items"
+    - Meaning : "Count ordered entries, including repetitions."
+    - Mark : "#"
+    - Reading : "the number of entries in {}"
+
+:: TextCount ^Expression
+    - Mark : "#"
+    - Example : "#text"
+    - Meaning : "Count Unicode code points in a string."
+    - Reading : "the number of Unicode code points in {}"
+
+:: EntryAt ^Expression
+    - Marks : ". ( ) ()"
+    - Example : "items.(i + 1)"
+    - Meaning : "Use the computed position to select an entry."
+    - Reading : "the entry in {} at position {}"
+
+:: LastEntry ^Expression
+    - Marks : ". -"
+    - Example : "items.-1"
+    - Meaning : "Count positions backward from the last entry."
+    - Reading : "the last entry in {}"
+
+:: FirstEntry ^Expression
+    - Mark : "."
+    - Example : "items.1"
+    - Meaning : "Count positions forward starting at one."
+    - Reading : "the first entry in {}"
+
+:: EntryRange ^Expression
+    - Marks : ". .. ( ) ()"
+    - Example : "items.(1 .. -2)"
+    - Meaning : "Take an inclusive slice, resolving negative positions before determining direction."
+    - Reading : "the entries in {} from {} through {}"
+
+:: FirstPosition ^Expression
+    - Reading : "the first position"
+
+:: LastPosition ^Expression
+    - Reading : "the last position"
+
+:: PenultimatePosition ^Expression
+    - Reading : "the second-to-last position"
+
+:: Position ^Expression
+    - Reading : "position {}"
+
+:: OrderedRequirement ^Order
+    - Mark : "+"
+    - Example : "+ Hits : ^Integer"
+    - Meaning : "Require an ordered property whose entries satisfy the type."
+    - Reading : "With an ordered property named {}, whose entries must be of type {}."
+
+:: OrderedValue ^Order
+    - Marks : "+ | :"
+    - Example : "+ Hits : 3 | 2 | 1"
+    - Meaning : "Supply entries in order, preserving duplicates. Indented entries also work."
+    - Reading : "an ordered collection containing {}"
+
+:: EmptyCollection ^Order
+    - Marks : "+ +() ( ) ()"
+    - Example : "+()"
+    - Meaning : "Construct an empty ordered collection."
+    - Reading : "an empty ordered collection"
+
+:: OrderedData ^Order
+    - Marks : "+ |"
+    - Example : "+ values : a | b"
+    - Meaning : "Bind an ordered sequence of expressions in a function or World."
+    - Reading : "With {} bound to {}."
+
+:: Range ^Expression
+    - Example : "1 .. 6"
+    - Meaning : "Generate an inclusive integer sequence, ascending or descending."
+    - Mark : ".."
+    - Reading : "the integers from {} through {}"
+
+:: StepSize ^Expression
+    - Marks : "step .."
+    - Example : "6 .. 1 step -2"
+    - Meaning : "Advance by the specified amount until the next value would pass the end."
+    - Reading : "{} in steps of {}"
+
+:: Each ^Expression
+    - Example : "hits >> Damage c1 _"
+    - Meaning : "Apply the final action once per entry in order."
+    - Mark : ">>"
+    - Reading : "for each entry in {}, {}"
+
+:: Refine ^Expression
+    - Mark : ">>"
+    - Example : "^Player >> _.Life > 0"
+    - Meaning : "Keep matching entries without changing their order."
+    - Reading : "the entries in {} for which {}"
+
+:: CurrentEntry ^Expression
+    - Mark : "_"
+    - Example : "hits >> Damage c1 _"
+    - Meaning : "Supply the current entry to an invocation."
+    - Reading : "the current entry"
+
+:: Capture ^Address
+    - Marks : "@ @( ( ) ()"
+    - Example : "saved : @(team ?lowest Life)"
+    - Meaning : "Capture the answer to a compound request now."
+    - Reading : "the captured value of {}"
+
+:: CharacterAt ^Expression
+    - Reading : "the Unicode code point in {} at {}"
+
+:: TextRange ^Expression
+    - Marks : ". .."
+    - Example : "text.(-1 .. 1)"
+    - Meaning : "Read the selected code points in order, including both ends."
+    - Reading : "the text in {} from {} through {}"
+
+:: TextPrefix ^Expression
+    - Mark : ".."
+    - Example : "items.(1 .. 0)"
+    - Meaning : "Select an empty prefix, including when dropping the last entry of a singleton."
+    - Reading : "the empty prefix of {}"
+
+:: OrderedEach ^Expression
+    - Reading : "For each entry in {}, {}."
+
+:: PrintEntry ^Expression
+    - Marks : ">> _"
+    - Example : "hits >> S.print _"
+    - Meaning : "Print each entry on its own line."
+    - Reading : "print {} followed by a newline"
+
+:: WriteEntry ^Expression
+    - Marks : ">> _"
+    - Example : "hits >> S.write _"
+    - Meaning : "Write each entry without a newline."
+    - Reading : "write {} without a newline"
+
+:: CountAddress ^Address
+    - Marks : "# @ ."
+    - Example : "#@South.Hits"
+    - Meaning : "Count the entries at an address, including repeated values."
+
+:: TextPosition ^Address
+    - Marks : ". -"
+    - Example : "text.-1"
+    - Meaning : "Select a Unicode code point by position. Negative positions count back from the end."

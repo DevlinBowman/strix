@@ -1,0 +1,81 @@
+# Parse each expression once. A successful read pairs the next token position
+# with a node, while position zero reports a failed read to the source reader.
+:: ReadExpression -> + _
+    + tokens : ^String
+    line : ^Integer
+
+    parsed : ReadInfix (tokens + "") 1 1
+
+    ->
+        if : parsed.1 == #tokens + 1
+        then : +(line + 1 | parsed.2)
+        else : +(0 | +("MalformedExpression" | line))
+
+:: ReadInfix -> + _
+    + tokens : ^String
+    start : ^Integer
+    minimum : ^Integer
+
+    first : ReadOperand tokens start true
+
+    -> ReadOperators tokens (ProjectType tokens first) minimum
+
+:: ReadOperators -> + _
+    + tokens : ^String
+    + left : _
+    minimum : ^Integer
+
+    position : left.1
+    op : S.string.trim tokens.(position)
+    level : Precedence op
+
+    ->
+        if : position == 0 or tokens.(position) == "" or level < minimum
+        then : left
+        else :
+            right : ReadInfix tokens (position + 1) (level + 1)
+            node : +("binary" | op | +(left.2 | right.2))
+
+            ->
+                if : right.1 == 0
+                then : right
+                else : ReadOperators tokens +(right.1 | node) minimum
+
+:: ReadOperand -> + _
+    + tokens : ^String
+    start : ^Integer
+    application : ^Boolean
+
+    -> ReadPositions tokens start (ReadPrimary tokens start application)
+
+:: ReadPrimary -> + _
+    + tokens : ^String
+    start : ^Integer
+    application : ^Boolean
+
+    word : S.string.trim tokens.(start)
+    next : start + 1
+
+    ->
+        if : word == "("
+        then :
+            inner : ReadInfix tokens next 1
+
+            ->
+                if : inner.1 > 0 and tokens.(inner.1) == ")"
+                then : +(inner.1 + 1 | inner.2)
+                else : +(0 | +())
+        else :
+            if : word == "+" and tokens.(next) == "("
+            then : ReadBatches tokens (ReadItem tokens (next + 1) +()) 2
+            else :
+                if : word == "-" and DecimalToken tokens.(next)
+                then : ReadInteger tokens.(next) true (next + 1)
+                else :
+                    if : word == "-" or word == "not" or word == "#"
+                    then :
+                        operand : ReadOperand tokens next (word != "#")
+                        arguments : +(operand.2)
+
+                        -> +(operand.1 | +("unary" | word | arguments))
+                    else : ReadAtom tokens start application

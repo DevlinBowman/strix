@@ -1,0 +1,42 @@
+# Read type projections and the open field questions used to inspect the
+# standard registry. A name supplied by a local stays in its lexical scope.
+:: ProjectType -> + _
+    + tokens : ^String
+    + read : _
+
+    ->
+        if : read.1 != 0 and tokens.(read.1) == "?type"
+        then : +(read.1 + 1 | +("projection" | "?type" | +(read.2)))
+        else : read
+
+:: ReadQuestion -> + _
+    + tokens : ^String
+    start : ^Integer
+
+    address : S.pattern.capture tokens.(start + 1) "^([@^])(.+)\\._$"
+    arrow : S.string.trim tokens.(start + 2)
+    name : address.2
+    target : QuestionTarget address.1 name
+    hole : +("hole" | "_" | +())
+
+    ->
+        if : #address == 0 or arrow != "->" or tokens.(start + 3) != "_"
+        then : +(0 | +())
+        else :
+            if : not IdentifierToken name and not RegistryName name
+            then : +(0 | +())
+            else : +(start + 4 | +("relation" | "_" | +(target | hole)))
+
+:: QuestionTarget -> + _
+    marker : ^String
+    name : ^String
+
+    subject :
+        if : RegistryName name
+        then : +("reference" | RegistryKey name | +())
+        else : +("name" | name)
+
+    ->
+        if : marker == "^"
+        then : +("projection" | "?type" | +(subject))
+        else : subject

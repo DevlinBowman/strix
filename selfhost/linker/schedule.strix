@@ -1,0 +1,73 @@
+# An empty schedule visits every function in name order. A local change
+# queues only its owner. A changed signature requires checking callers again.
+:: LinkSweep -> + _
+    + program : _
+    + schedule : _
+    discover : ^Boolean
+
+    -> +("Linking" | program | 1 | schedule | discover | +() | false)
+
+:: AdvanceLink -> + _
+    + state : _
+
+    program : state.2
+    cursor : state.3
+    schedule : state.4
+    index :
+        if : #schedule == 0
+        then : cursor
+        else : schedule.(cursor)
+
+    body : program.2.(index)
+    visit :
+        if : state.5
+        then : DiscoverFunction body
+        else : InferFunction program body
+
+    ->
+        if : state.1 != "Linking"
+        then : state
+        else :
+            if : visit.1 != "Inferred"
+            then : visit
+            else :
+                updated :
+                    if : visit.3 or #body != #visit.2
+                    then : +("Program" | ReplaceRow program.2 index visit.2)
+                    else : program
+
+                -> ContinueLink state updated index visit
+
+# Preserve declaration order between sweeps. Discovery starts only after
+# the last local constraint and all externally visible signatures settle.
+:: ContinueLink -> + _
+    + state : _
+    + program : _
+    index : ^Integer
+    + visit : _
+
+    cursor : state.3
+    schedule : state.4
+    discover : state.5
+    pending : state.6
+    all : state.7 or (not discover and visit.4)
+    next :
+        if : not discover and visit.5 and not all
+        then : pending + index
+        else : pending
+
+    more :
+        if : #schedule == 0
+        then : cursor < #program.2
+        else : cursor < #schedule
+
+    ->
+        if : more
+        then : +("Linking" | program | cursor + 1 | schedule | discover | next | all)
+        else :
+            if : discover
+            then : program
+            else :
+                if : all
+                then : LinkSweep program +() false
+                else : LinkSweep program next (#next == 0)

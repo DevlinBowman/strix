@@ -1,0 +1,64 @@
+# Preserve the authored open flag even when the body gives the input a type.
+:: InferredBody -> + _
+    + body : _
+    + pass : _
+    output : ^String
+
+    inputs : InferredInputs body.2 pass.1 1 #body.2
+    typed : +(body.1 | inputs | body.3 | output | body.5 | body.6 | body.7 | pass.1)
+
+    ->
+        if : #pass.2 == 0
+        then : typed
+        else : typed + +(pass.2)
+
+:: InputsChanged -> ^Boolean
+    + before : _
+    + after : _
+    count : ^Integer
+
+    inputs : +(before.(1 .. count) | after.(1 .. count))
+
+    -> count > 0 and #(S.collection.unique inputs) > 1
+
+:: InferredInputs -> + _
+    + inputs : _
+    + types : _
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : first > last
+        then : +()
+        else :
+            if : first == last
+            then :
+                parameter : inputs.(first)
+                open : parameter.2 == "_" or (#parameter == 3 and parameter.3)
+
+                -> +(+(parameter.1 | types.(first) | open))
+            else :
+                middle : (first + last) / 2
+                left : InferredInputs inputs types first middle
+                right : InferredInputs inputs types (middle + 1) last
+
+                -> left + right
+
+:: CheckArguments -> + _
+    + state : _
+    + inputs : _
+    + parameters : _
+    first : ^Integer
+    last : ^Integer
+
+    ->
+        if : #state > 3 or first > last
+        then : state
+        else :
+            if : first == last
+            then : RequireSlot state inputs.(first) parameters.(first).2
+            else :
+                middle : (first + last) / 2
+                left : CheckArguments state inputs parameters first middle
+
+                -> CheckArguments left inputs parameters (middle + 1) last

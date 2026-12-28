@@ -1,0 +1,56 @@
+# Consume signatures in the caller only. A shared function's open inputs
+# are constrained by its own body, never by the first call that happens to use it.
+:: InferCall -> + _
+    + program : _
+    + state : _
+    slot : ^Integer
+    + node : _
+
+    target :
+        if : node.4 == 0
+        then : node.2
+        else : state.1.(node.4)
+
+    found : FindFunction program.2 target
+    callee : found.2
+
+    ->
+        if : target == "_"
+        then : state
+        else :
+            if : found.1 == "Function" or found.1 == "Library"
+            then : CheckCall state slot node.3 callee
+            else :
+                if : found.1 == "IncompatibleType"
+                then : state + +("InvalidOperand" | target + " requires an output context")
+                else :
+                    if : node.4 != 0
+                    then : state + +("InvalidOperand" | node.2 + " is not a function")
+                    else :
+                        if : IdentifierToken target
+                        then : +(state.1 | state.2 + slot | state.3)
+                        else : state + +("Undefined" | target)
+
+:: CheckCall -> + _
+    + state : _
+    slot : ^Integer
+    + inputs : _
+    + callee : _
+
+    count : #callee.2
+    expected : state.1.(slot)
+    output : callee.4
+    ordered : expected.1 == "+" and output.1 == "+"
+    generic : ordered and (expected == "+" or output == "+")
+    result :
+        if : generic
+        then : state
+        else : InferResult state slot output
+
+    ->
+        if : count != #inputs
+        then :
+            reason : callee.1 + " expects " + S.convert.string count + ", got " + S.convert.string #inputs
+
+            -> state + +("InvalidArity" | reason)
+        else : CheckArguments result inputs callee.2 1 count

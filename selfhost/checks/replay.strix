@@ -1,0 +1,85 @@
+# Emit a headless Strix session. Each line gets the ordinary host evaluation
+# budget and passes the interpreter's pending work to the next request.
++ reader : "batches" | "choices" | "expressions" | "integers" | "operands" | "precedence" | "questions" | "scopes" | "sequences" | "source" | "strings" | "tokens"
++ compiler : "bindings" | "expressions" | "functions"
++ linker : "branches" | "calls" | "constants/inputs" | "constants/operations" | "constants/walk" | "discovery" | "inference" | "operators" | "program" | "schedule" | "signatures" | "slots"
++ evaluator : "calls" | "evaluate" | "inputs" | "integers" | "operands" | "operators" | "scopes" | "sequences" | "steps" | "values"
++ library : "invoke" | "references" | "registry"
++ common : "interpret" | "limits" | "link" | "rows" | "types"
+unitsExpected : #reader + #compiler + #linker + #evaluator + #library + #common
+steps : Repeat "state : Advance implementation.2 state 192\n" 80
+
+:: ReadUnits -> + ^String
+    directory : ^String
+    + names : ^String
+
+    ->
+        if : #names == 0
+        then : +()
+        else :
+            previous : ReadUnits directory names.(1 .. -2)
+            path : directory + names.-1
+            command : S.format "units : units + +(ReadProgram $text.'selfhost/{}.strix')" path
+
+            -> previous + command
+
+:: Repeat -> ^String
+    text : ^String
+    count : ^Integer
+
+    ->
+        if : count <= 0
+        then : ""
+        else :
+            if : count == 1
+            then : text
+            else :
+                half : count / 2
+                earlier : Repeat text half
+
+                ->
+                    if : count % 2 == 0
+                    then : earlier + earlier
+                    else : earlier + earlier + text
+
+S.print ":load selfhost/checks/compare.strix"
+S.print "units : +()"
+ReadUnits "frontend/" reader >> S.print _
+ReadUnits "compiler/" compiler >> S.print _
+ReadUnits "linker/" linker >> S.print _
+ReadUnits "language/" evaluator >> S.print _
+ReadUnits "library/" library >> S.print _
+ReadUnits "" common >> S.print _
+S.print "implementation : LinkPrograms units"
+S.print S.format "S.print CheckResult \"linked sources\" +(#units | implementation.1) +({} | \"Program\")" unitsExpected
+S.print "S.print S.format \"Linked {} functions\" #implementation.2"
+S.print "source : $text.'selfhost/checks/span.strix'"
+S.print "program : ReadProgram source"
+
+# Run the linker inside the interpreter and compare every inferred slot.
+S.print "checked : CheckPrograms +(program)"
+S.print "state : BeginCall implementation.2 +() +() \"CheckPrograms\" +(+(program))"
+S.write steps
+S.print "S.print CheckFinished \"nested linking\" state checked"
+
+# Share the parsed program between evaluators and require the same diagnostic.
+S.print "extremes : +(+(-1 | 2147483647))"
+S.print "overflow : +(\"IntegerOverflow\" | \"-\")"
+S.print "S.print CheckResult \"direct overflow\" (Evaluate program \"Span\" extremes) overflow"
+S.print "state : BeginCall implementation.2 +() +() \"Evaluate\" +(program | \"Span\" | extremes)"
+S.write steps
+S.print "S.print CheckFinished \"nested overflow\" state overflow"
+
+# Give the nested interpreter fresh source so it must also run its own reader.
+S.print "inputs : +(+(8 | 13 | 3))"
+S.print "direct : Evaluate program \"Span\" inputs"
+S.print "state : BeginCall implementation.2 +() +() \"Interpret\" +(source | \"Span\" | inputs)"
+S.write steps
+
+# Load the reference program into the native catalog only after both runs.
+S.print ":load selfhost/checks/span.strix"
+S.print "expected : +(\"Integer\" | Span inputs.1)"
+S.print "S.print CheckResult \"direct interpretation\" direct expected"
+S.print "S.print CheckFinished \"nested interpretation\" state expected"
+S.print "S.print state.3"
+S.print "quit"

@@ -1,0 +1,2 @@
+# Build the interpreter as an ordinary Strix project with no game or Universe dependencies.
+:: SelfHost ^Project

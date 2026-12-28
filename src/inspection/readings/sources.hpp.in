@@ -1,0 +1,14 @@
+// Embed the vocabulary with its original paths so Inspection can identify the source of each reading.
+#pragma once
+
+namespace strix::native {
+
+struct ReadingSource {
+    const char* path;
+    const char* text;
+};
+
+inline constexpr ReadingSource readings[] = {
+@STRIX_READING_SOURCES@};
+
+} // namespace strix::native

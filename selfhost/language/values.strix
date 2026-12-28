@@ -1,0 +1,27 @@
+# A scalar's singleton and its append to an empty collection are identical.
+# A collection stays nested in the singleton and expands under addition.
+:: IsOrdered -> ^Boolean
+    value : _
+
+    singleton : +(value)
+    appended : +() + value
+
+    -> #(S.collection.unique +(singleton | appended)) == 2
+
+:: ValueType -> ^String
+    value : _
+
+    contract : value ?type
+
+    ->
+        if : IsOrdered value
+        then : "+"
+        else :
+            if : value == contract
+            then : "Reference"
+            else : S.convert.string contract
+
+:: ValueOf -> + _
+    value : _
+
+    -> +(ValueType value | value)

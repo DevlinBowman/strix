@@ -1,0 +1,73 @@
+# Strix owns these diagnostic definitions independently of any loaded Universe or World.
+:: Invalid _
+    - Message : "The expression is invalid"
+
+:: Unknown _
+    - Message : "Insufficient information"
+
+:: Conflict _
+    - Message : "The proposed change violates an established requirement"
+
+:: MalformedExpression ^Invalid
+    - Message : "Cannot interpret this expression"
+
+:: InvalidDeclaration ^Invalid
+    - Message : "Cannot interpret this declaration"
+
+:: InvalidOperand ^Invalid
+    - Message : "This operation cannot use the supplied value"
+
+:: IncompatibleType ^Invalid
+    - Message : "The supplied type is incompatible with the required type"
+
+:: InvalidConversion ^Invalid
+    - Message : "The value cannot be converted"
+
+:: InvalidArity ^Invalid
+    - Message : "The number of arguments does not match the declaration"
+
+:: DivisionByZero ^Invalid
+    - Message : "Cannot divide by zero"
+    % Integer
+
+:: IntegerOverflow ^Invalid
+    - Message : "The result exceeds the integer range"
+    % Integer
+
+:: IndexOutOfBounds ^Invalid
+    - Message : "The position exceeds the available extent"
+
+:: InvalidRange ^Invalid
+    - Message : "The supplied range is invalid"
+
+:: InvalidAddress ^Invalid
+    - Message : "Cannot follow this address"
+
+:: CyclicAncestry ^Invalid
+    - Message : "A definition cannot be its own ancestor"
+
+:: Undefined ^Unknown
+    - Message : "A referenced identity has no definition"
+
+:: Unbound ^Unknown
+    - Message : "A required value has not been supplied"
+
+:: MissingRequirement ^Unknown
+    - Message : "A requirement remains unresolved"
+
+:: Indeterminate ^Unknown
+
+:: Unsupported ^Unknown
+    - Message : "The requested operation is unsupported"
+
+:: EvaluationLimit ^Unknown
+    - Message : "Evaluation reached its limit"
+
+:: Contradiction ^Conflict
+    - Message : "The established requirements cannot hold together"
+
+:: InvariantViolation ^Conflict
+    % Invariant
+
+:: UnsatisfiedRequirement ^Conflict
+    - Message : "The subject does not satisfy the operation's requirements"

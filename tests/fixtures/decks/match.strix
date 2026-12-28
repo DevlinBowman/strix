@@ -1,0 +1,53 @@
+# Both players use one list. Each owns a separate set of live cards.
+; Ada ^Player
+    Name : "Ada"
+    DeckList : @Harbor
+    Life : 10
+    Attack : @Hit
+
+; Bea ^Player
+    Name : "Bea"
+    DeckList : @Harbor
+    Life : 10
+    Attack : @Jab
+
+# Both players play into the same Board and retire their own cards.
+:: Draw ^Transfer
+    From : @Deck
+    To : @Hand
+    Pick : First
+
+:: Play ^Transfer
+    From : @Hand
+    To : @Board
+    Pick : Chosen
+
+:: Discard ^Transfer
+    From : @Hand
+    To : @Grave
+    Pick : Chosen
+
+:: Retire ^Transfer
+    From : @Board
+    To : @Grave
+    Pick : Own
+
+:: Standing ^Filter
+    is : ^Player
+    where : Life > 0
+
+:: Hit ^Action
+    target : ^Standing
+    change : Life - 5
+
+:: Jab ^Action
+    target : ^Standing
+    change : Life - 2
+
+:: Living ^Filter
+    is : ^Creature
+    where : Health > 0
+
+:: Sting ^Action
+    target : ^Living
+    change : Health - 1

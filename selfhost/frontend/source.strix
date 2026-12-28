@@ -1,0 +1,75 @@
+# Retain physical line numbers when skipping comments and whitespace.
+# Function headers delimit declarations independently of indentation.
+:: ParseSource -> + _
+    source : ^String
+
+    lines : SourceLines source
+
+    -> ReadBatches lines (ReadDeclaration lines (NextLine lines 1) +() +()) 2
+
+:: NextLine -> ^Integer
+    + lines : ^String
+    start : ^Integer
+
+    -> FindLine lines start #lines
+
+# Inspect the first line immediately, then split long runs of comments and
+# whitespace so they do not need one host stack frame per physical line.
+:: FindLine -> ^Integer
+    + lines : ^String
+    first : ^Integer
+    last : ^Integer
+
+    text : S.string.trim lines.(first)
+    comment : S.string.find text "#" == 1 or S.string.find text "//" == 1
+
+    ->
+        if : first > last or (text != "" and not comment)
+        then : first
+        else :
+            middle : (first + last) / 2
+            earlier : FindLine lines (first + 1) middle
+
+            ->
+                if : earlier <= middle
+                then : earlier
+                else : FindLine lines (middle + 1) last
+
+# The lexer and declaration patterns already consume whole words. Check the
+# leading character, qualification and reserved spellings just once per name.
+:: IdentifierToken -> ^Boolean
+    word : ^String
+
+    letters : "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    reserved : S.string.contains " if then else and or not true false S " (" " + word + " ")
+
+    -> #word > 0 and S.string.contains letters word.1 and not S.string.contains word "." and not reserved
+
+:: ReadDeclaration -> + _
+    + lines : ^String
+    line : ^Integer
+    + functions : _
+    + names : ^String
+
+    text : S.string.trim lines.(line)
+    header : S.pattern.capture text "^::\\s+(\\w+)\\s+->(?:\\s+(?:(\\+)\\s+)?(\\S+))?$"
+    name : header.1
+    expected : Contract (header.2 == "+") header.3
+    valid : #header > 0 and IdentifierToken name and expected != ""
+    declared : names + name
+
+    body : ReadScope lines (line + 1) true
+
+    ->
+        if : line > #lines
+        then : +("Syntax" | functions)
+        else :
+            if : not valid or RepeatedName declared
+            then : +("InvalidDeclaration" | line)
+            else :
+                if : body.1 == 0
+                then : body.2
+                else :
+                    declaration : +(name | body.2.1 | body.2.2 | expected | line)
+
+                    -> +("declarations" | body.1 | functions + +(declaration) | declared)

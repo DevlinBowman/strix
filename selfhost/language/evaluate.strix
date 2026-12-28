@@ -1,0 +1,103 @@
+# Keep guest recursion in explicit work and frame stacks. Short requests finish
+# in the first batch and longer requests can resume with the same state.
+:: Invoke -> + _
+    + functions : _
+    name : ^String
+    + arguments : _
+
+    initial : BeginCall functions +() +() name arguments
+    finished : Advance functions initial StepLimit
+
+    ->
+        if : #finished.1 == 0
+        then : finished.3
+        else : +("EvaluationLimit" | name)
+
+:: Advance -> + _
+    + functions : _
+    + state : _
+    budget : ^Integer
+
+    # Keep the table nested while stepping. Only a named call needs to
+    # expand it, regardless of how many operands and locals are evaluated.
+    program : +("Program" | functions)
+    first : S.math.min budget StepBatchSize
+    started : RunSteps program state first
+
+    ->
+        if : budget <= first or #started.1 == 0
+        then : started
+        else : AdvanceRange program started (budget - first)
+
+:: AdvanceRange -> + _
+    + program : _
+    + state : _
+    budget : ^Integer
+
+    ->
+        if : #state.1 == 0
+        then : state
+        else :
+            if : budget <= StepBatchSize
+            then : RunSteps program state budget
+            else :
+                half : budget / 2
+                middle : AdvanceRange program state half
+
+                -> AdvanceRange program middle (budget - half)
+
+:: RunSteps -> + _
+    + program : _
+    + state : _
+    budget : ^Integer
+
+    ->
+        if : budget <= 0 or #state.1 == 0
+        then : state
+        else :
+            next : Step program state.1 state.2 state.3
+
+            -> RunSteps program next (budget - 1)
+
+:: Step -> + _
+    + program : _
+    + work : _
+    + frames : _
+    + value : _
+
+    task : work.-1
+    rest : work.(1 .. -2)
+
+    ->
+        if : task.1 == "read"
+        then : Demand program rest frames task.2
+        else : Resume program rest frames task value
+
+# Two fields mean a typed value, including an input or cached local. Instructions
+# have an operand list in their third field and need a separate execution step.
+:: Schedule -> + _
+    + work : _
+    + frames : _
+    slot : ^Integer
+
+    node : frames.-1.(slot)
+
+    ->
+        if : #node == 2
+        then : +(work | frames | node)
+        else : +(work + +(+("read" | slot)) | frames | +())
+
+:: Yield -> + _
+    + work : _
+    + frames : _
+    + value : _
+
+    ->
+        if : ValueKind value.1
+        then : +(work | frames | value)
+        else : Finish value
+
+:: Finish -> + _
+    + result : _
+
+    -> +(+() | +() | result)

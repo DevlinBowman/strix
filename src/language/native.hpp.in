@@ -1,0 +1,13 @@
+// Keep the native declarations available without a source checkout. The
+// editor and inspector use their original file and line numbers for navigation.
+#pragma once
+
+namespace strix::native {
+
+inline constexpr char path[] = R"strix(@STRIX_NATIVE_FILE@)strix";
+inline constexpr char source[] = R"strix(@STRIX_NATIVE_SOURCE@)strix";
+
+inline constexpr char diagnosticPath[] = R"strix(@STRIX_DIAGNOSTIC_FILE@)strix";
+inline constexpr char diagnostics[] = R"strix(@STRIX_DIAGNOSTIC_SOURCE@)strix";
+
+} // namespace strix::native

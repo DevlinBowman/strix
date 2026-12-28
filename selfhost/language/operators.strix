@@ -1,0 +1,74 @@
+# Apply an operator to typed values after its operands have been resolved.
+# Type errors and invalid operations stay in the guest result protocol.
+:: Unary -> + _
+    op : ^String
+    + value : _
+
+    ->
+        if : op == "?type"
+        then :
+            if : value.1 == "+"
+            then : +("InvalidOperand" | op)
+            else : +("Reference" | value.2 ?type)
+        else : UnaryValue op value
+
+:: UnaryValue -> + _
+    op : ^String
+    + value : _
+
+    ->
+        if : op == "-" and value.1 == "Integer"
+        then : Subtract 0 value.2
+        else :
+            if : op == "not" and value.1 == "Boolean"
+            then : +("Boolean" | not value.2)
+            else :
+                if : op == "#" and Positional value.1
+                then : +("Integer" | #value.2)
+                else : +("IncompatibleType" | op)
+
+:: Binary -> + _
+    op : ^String
+    + left : _
+    + right : _
+
+    equality : op == "==" or op == "!="
+    reference : left.1 == "Reference" or right.1 == "Reference"
+
+    ->
+        if : op == "+" and left.1 == "+"
+        then : +("+" | Concatenate left.2 right.2)
+        else :
+            if : left.1 != right.1 and not (equality and reference)
+            then : +("IncompatibleType" | op)
+            else :
+                if : left.1 == "+" or right.1 == "+"
+                then : +("InvalidOperand" | op)
+                else : ScalarOperation op left right
+
+:: ScalarOperation -> + _
+    op : ^String
+    + left : _
+    + right : _
+
+    equal : left.2 == right.2
+
+    ->
+        if : op == "==" or op == "!="
+        then : +("Boolean" | equal == (op == "=="))
+        else :
+            if : op == "and" or op == "or"
+            then : right
+            else :
+                if : op == "+" and left.1 == "String"
+                then : +("String" | JoinText left.2 right.2)
+                else :
+                    if : left.1 == "Integer"
+                    then : Calculate op left.2 right.2
+                    else : +("IncompatibleType" | op)
+
+:: JoinText -> ^String
+    left : ^String
+    right : ^String
+
+    -> left + right

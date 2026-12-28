@@ -1,0 +1,29 @@
+# A depot must have room and permission to receive a shipment.
+# Reserving its last space changes both selections.
+:: Depot _
+    Spaces : ^Integer
+    Authorized : ^Boolean
+
+:: HasRoom ^Filter
+    is : ^Depot
+    where : Spaces > 0
+
+:: Open ^Filter
+    is : ^HasRoom
+    where : Authorized
+
+:: Route ^Action
+    target : ^Open
+    change : Spaces - 1
+
+; ReceivingDepot ^Depot
+    Spaces : 1
+    Authorized : true
+
+; RestrictedDepot ^Depot
+    Spaces : 2
+    Authorized : false
+
+; FullDepot ^Depot
+    Spaces : 0
+    Authorized : true

@@ -1,0 +1,16 @@
+# Call the reference supplied by the registry after the usual input checks.
+# Strix application currently spells out each positional argument.
+:: LibraryResult -> + _
+    operation : _
+    + arguments : _
+
+    ->
+        if : #arguments == 1
+        then : ValueOf (operation arguments.1.2)
+        else :
+            if : #arguments == 2
+            then : ValueOf (operation arguments.1.2 arguments.2.2)
+            else :
+                if : #arguments == 3
+                then : ValueOf (operation arguments.1.2 arguments.2.2 arguments.3.2)
+                else : +("Unsupported" | S.convert.string operation)

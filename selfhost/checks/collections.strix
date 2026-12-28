@@ -1,0 +1,59 @@
+# Run these functions both directly and from their source text. Each case
+# exercises the data shapes used in the interpreter itself.
+:: Pack -> + _
+    value : _
+    + items : _
+
+    -> +(value | items | +())
+
+:: Extend -> + _
+    + items : _
+    more : _
+
+    -> items + more
+
+:: ColumnTotal -> ^Integer
+    + rows : _
+    column : ^Integer
+
+    ->
+        if : #rows == 0
+        then : 0
+        else : rows.-1.(column) + ColumnTotal rows.(1 .. -2) column
+
+:: Section -> _
+    values : _
+    first : ^Integer
+    last : ^Integer
+
+    -> values.(first .. last)
+
+:: LocalItems -> + ^Integer
+    n : ^Integer
+    + terms : n | n + 1 | n + 2
+
+    -> terms
+
+:: Empty -> + ^String
+    -> +()
+
+:: DiscoverMax -> ^Integer
+    first : ^Integer
+    second : ^Integer
+
+    entry : @S.math.max
+
+    -> entry first second
+
+:: Captured -> + ^String
+    text : ^String
+
+    -> S.pattern.matches text "[A-Z]\\w+"
+
+:: Quote -> ^String
+    -> "quote \" slash \\ line\nnext\tcolumn"
+
+:: Joined -> ^Integer
+    + points : ^Integer
+
+    -> Span points + S.math.sum points

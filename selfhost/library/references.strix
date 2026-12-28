@@ -1,0 +1,43 @@
+# Keep guest inspection confined to the standard registry. A type projection
+# can expose a signature without granting a route to call that contract.
+:: RegistryName -> ^Boolean
+    name : ^String
+
+    -> name == "S" or name == "Strix" or LibraryName name
+
+# Store the registry's short spelling on both direct and indirect calls.
+:: RegistryKey -> ^String
+    name : ^String
+
+    ->
+        if : name == "Strix"
+        then : "S"
+        else :
+            if : S.string.find name "Strix." == 1
+            then : "S" + name.(6 .. -1)
+            else : name
+
+:: LibraryReference -> + _
+    name : ^String
+
+    path : S.string.split name "."
+    entry : FollowLibrary @Strix path 2
+
+    ->
+        if : name == "S" or name == "Strix"
+        then : +("Reference" | @Strix)
+        else :
+            if : not LibraryName name or #entry == 0
+            then : +("Undefined" | name)
+            else : +("Reference" | entry.3)
+
+:: LibraryFields -> + _
+    + value : _
+
+    subject : value.2
+    fields : ? @subject._ -> _
+
+    ->
+        if : value.1 == "Reference" and RegistryName (S.convert.string subject)
+        then : +("+" | fields)
+        else : +("Unsupported" | "fields")

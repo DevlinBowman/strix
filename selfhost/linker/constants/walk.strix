@@ -1,0 +1,82 @@
+# Walk only demanded slots without invoking user code. An empty cache entry
+# is unseen, while an open entry also breaks cycles through lazy bindings.
+:: CheckConstants -> + _
+    + body : _
+
+    cache : EmptyCache #body.8
+    start : InspectValue body +() cache 0 body.5
+    result : InspectBatches body start 1
+
+    ->
+        if : #result == 2
+        then : LinkFailure body result.1 (S.convert.string result.2)
+        else : +()
+
+:: EmptyCache -> + _
+    size : ^Integer
+
+    ->
+        if : size == 1
+        then : +(+())
+        else :
+            half : EmptyCache (size / 2)
+
+            ->
+                if : size % 2 == 0
+                then : half + half
+                else : half + half + +(+())
+
+:: InspectBatches -> + _
+    + body : _
+    + state : _
+    size : ^Integer
+
+    batch : InspectBatch body state size
+
+    ->
+        if : #batch == 2 or #batch.1 == 0
+        then : batch
+        else : InspectBatches body batch (size * 2)
+
+:: InspectBatch -> + _
+    + body : _
+    + state : _
+    size : ^Integer
+
+    ->
+        if : #state == 2 or #state.1 == 0
+        then : state
+        else :
+            if : size == 1
+            then : InspectSlot body state
+            else :
+                half : size / 2
+                left : InspectBatch body state half
+
+                -> InspectBatch body left (size - half)
+
+# Only instructions need a continuation. Literals, supplied parameters and
+# previously visited slots can answer an operand request immediately.
+:: InspectValue -> + _
+    + body : _
+    + work : _
+    + values : _
+    seen : ^Integer
+    slot : ^Integer
+
+    node : body.3.(slot - #body.2)
+    unknown : +("_" | body.8.(slot))
+
+    ->
+        if : #values.(slot) > 0
+        then : +(work | values | seen)
+        else :
+            if : slot <= #body.2 or seen >= ConstantSlotLimit
+            then : +(work | ReplaceRow values slot unknown | seen + 1)
+            else :
+                if : #node == 2
+                then : +(work | ReplaceRow values slot node | seen + 1)
+                else :
+                    marked : ReplaceRow values slot unknown
+
+                    -> +(work + +(+(slot | 0)) | marked | seen + 1)

@@ -1,0 +1,29 @@
+# Encounter text and hit order are game data. Editorial notes stay in Inspection.
++ party : @South | @North | @South
+
+:: Player _
+    % Character
+    Life : ^Integer
+        - Reason : "Track each player's remaining health."
+        % Balance
+
+:: Scout ^Player
+    % Harbor | Review : 'Check opening damage'
+    - Message : $text."arrival.txt" | Source : "Scout encounter"
+    Description : $text."arrival.txt"
+    + Hits : 3 | 2 | 1
+        % Balance
+
+; South ^Scout
+    Life : 10
+    - CurrentLife : @South.Life
+    % Leader
+
+; North ^Player
+    Life : 12
+
+:: Damage ^Action
+    target : ^Player
+    amount : ^Integer
+    change : Life - amount
+        - Message : "The attack lands."

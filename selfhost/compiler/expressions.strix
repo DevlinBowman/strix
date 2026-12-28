@@ -1,0 +1,88 @@
+# A compiled fragment pairs its result slot with the instructions it adds.
+# Reads of existing bindings reuse their slot and emit no instructions.
+:: CompileNode -> + _
+    + node : _
+    + scope : _
+    base : ^Integer
+
+    kind : node.1
+
+    ->
+        if : #node == 2
+        then : CompileLeaf node scope base
+        else :
+            if : kind == "block"
+            then : CompileBlock node scope base
+            else : EmitOperation node scope base (CompileRange node.3 scope base 1 #node.3 false)
+
+:: CompileLeaf -> + _
+    + node : _
+    + scope : _
+    base : ^Integer
+
+    slot : BindingSlot scope node.2
+
+    ->
+        if : node.1 == "name"
+        then :
+            if : slot > 0
+            then : +(slot | +())
+            else : +(base + 1 | +(+("call" | node.2 | +() | 0)))
+        else : +(base + 1 | +(node))
+
+:: EmitOperation -> + _
+    + node : _
+    + scope : _
+    base : ^Integer
+    + inputs : _
+
+    code : inputs.2
+    operation : +(node.1 | node.2 | inputs.1)
+    instruction :
+        if : node.1 == "call"
+        then : operation + BindingSlot scope node.2
+        else : operation
+
+    -> +(base + #code + 1 | code + +(instruction))
+
+# Both operands and local initializers emit a sequence of fragments. A local
+# keeps its name and points to the slot where its initializer will be found.
+:: CompileRange -> + _
+    + items : _
+    + scope : _
+    base : ^Integer
+    first : ^Integer
+    last : ^Integer
+    named : ^Boolean
+
+    ->
+        if : first == last
+        then :
+            item : items.(first)
+            expression :
+                if : named
+                then : item.2
+                else : item
+
+            -> EmitEntry item named (CompileNode expression scope base)
+        else :
+            if : first > last
+            then : +(+() | +())
+            else :
+                middle : (first + last) / 2
+                left : CompileRange items scope base first middle named
+                right : CompileRange items scope (base + #left.2) (middle + 1) last named
+
+                -> +(left.1 + right.1 | left.2 + right.2)
+
+:: EmitEntry -> + _
+    + item : _
+    named : ^Boolean
+    + fragment : _
+
+    entries :
+        if : named
+        then : +(+("local" | item.1 | +(fragment.1)))
+        else : +(fragment.1)
+
+    -> +(entries | fragment.2)

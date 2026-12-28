@@ -1,0 +1,40 @@
+# Reconstruct the selector and settlement parts of Strata's role linker
+# from ordinary contract rows. The role supplies its own names and policy.
+:: SelectorSlots -> + _
+    role : _
+    shape : role ?type
+    selectors : ? @shape._ -> ^Selector
+    -> Column selectors 2
+
+:: SubjectsOf -> + _
+    rule : _
+    slots : SelectorSlots @rule.^
+    -> ValuesAt (ContractOf rule) slots.1
+
+# A change role can have a unary guard and a two-input settlement policy.
+# Use the same classifier as the interpreter, including for an ordered input.
+:: SettlementPolicies -> + _
+    + candidates : _
+    ->
+        if : #candidates == 0
+        then : +()
+        else :
+            earlier : SettlementPolicies candidates.(1 .. -2)
+            policy : candidates.-1
+            kind : Strata.PolicyRole true policy
+            ->
+                if : kind == Result
+                then : earlier + +(policy)
+                else : earlier
+
+:: SettleProposal -> ^Integer
+    action : _
+    current : ^Integer
+    proposed : ^Integer
+
+    fields : EntriesOf @action.^
+    policies : SettlementPolicies (Column fields 3)
+    ->
+        if : #policies == 0
+        then : proposed
+        else : policies.1 current proposed
